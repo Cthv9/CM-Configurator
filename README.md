@@ -23,6 +23,8 @@ Strumento interno per comporre distinte materiali (BOM) per sistemi Cablemaster.
 | `index.html` | Tutta l'app — UI, logica, wizard |
 | `catalog.json` | **Unica fonte di verità** per gli articoli: motori, cavi, connettori, hawse, contenitori, kit preset |
 | `rules.json` | Regole del wizard: vincoli (es. kit obbligatori) e suggerimenti automatici |
+| `regole.js` | Motore e controlli delle regole (usati dalla pagina e da `tools/verifica.mjs`) |
+| `tools/verifica.mjs` | Controllo di `rules.json` con casi di prova: `node tools/verifica.mjs` |
 | `sw.js` | Service worker per cache offline |
 | `manifest.webmanifest` | Configurazione PWA (icone, nome, tema) |
 
@@ -47,7 +49,41 @@ I cavi, connettori e hawse vengono proposti dal wizard tramite query sugli attri
 
 - **Cavo nuovo** → aggiungilo in `catalog.json` nel blocco `cavi` con `attrs.od`, `attrs.amp`, `attrs.gruppo_conn` corretti. Appare nel wizard di qualsiasi motore con OD compatibile.
 - **Variante connettore** → aggiungilo nel gruppo connettore corrispondente in `connettori` (es. `alt_sp2` in `CONN_63A`). Appare come opzione nello step connettori.
-- **Nuovo vincolo o suggerimento** → aggiungilo in `rules.json`. Il wizard lo valuta automaticamente senza toccare `index.html`.
+- **Nuovo vincolo o suggerimento** → aggiungilo in `rules.json` (o dal pannello admin, scheda **Regole**). Il wizard lo valuta senza toccare il codice.
+
+---
+
+## Regole (`rules.json`)
+
+Ogni regola ha una condizione `quando` sulla configurazione e gli articoli, per codice del catalogo:
+
+```json
+{
+  "vincoli": [
+    { "id": "CM8_5poli_kit", "descrizione": "…", "quando": { "motore": "CM8", "poli": 5 },
+      "articoli": [{ "cod": "04041", "cat": "Kit obbligatorio", "d": "…" }] }
+  ],
+  "suggerimenti": [
+    { "messaggio": "Cavo > 20m: consigliata guida rulli.", "quando": { "lun_m": { ">": 20 } },
+      "articoli": [
+        { "quando": { "amp": { "<=": 50 } }, "cod": "4075-50-36" },
+        { "quando": { "amp": { ">": 50 } }, "cod": "4075-50-60" }
+      ] }
+  ]
+}
+```
+
+- **Vincoli**: gli articoli entrano in distinta. **Suggerimenti**: compaiono sotto la distinta con il messaggio e il pulsante "+ aggiungi". Un articolo già in distinta non viene suggerito di nuovo.
+- `quando` vale se tutte le condizioni valgono; `{}` = sempre. Una regola senza `quando` non vale mai (e il controllo la segnala).
+  - valore esatto: `"motore": "CM8"`
+  - lista di valori ammessi: `"motore": ["CM7", "CM8"]`
+  - confronto: `{ ">=": n }`, `{ "<=": n }`, `{ ">": n }`, `{ "<": n }`, `{ "!=": v }`
+- Campi: `motore`, `tensione` (es. `24V s/HP`), `avvolgicavo` (codice), `cavo` (id), `amp`, `poli`, `od`, `lun_m`, `gruppo_conn`, `connettore` (variante scelta, assente se saltato), `hawse`, `hawse_incluso` (`true`/`false`), `contenitore`. `amp`, `poli`, `od` e `lun_m` sono numeri; gli altri testi.
+- Ogni articolo: `cod` (obbligatorio), `cat` e `d` (se mancano, dal catalogo), `qty` (predefinita 1), `quando` facoltativo per l'articolo.
+
+Nel pannello admin la scheda **Regole** ha un editor delle condizioni (campo, operatore, valore, con i valori del catalogo proposti), il controllo degli errori (che blocca l'esportazione), «Prova nel wizard» per usarle subito su questo dispositivo ed «Esporta rules.json».
+
+Dopo una modifica: `node tools/verifica.mjs` (serve Node.js ≥ 18).
 
 ---
 

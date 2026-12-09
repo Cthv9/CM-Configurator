@@ -99,6 +99,8 @@ header{display:flex;align-items:flex-end;justify-content:space-between;border-bo
 .info.g{background:var(--gld2);border:1px solid #E5C97A;color:#6A4C0E}
 .info.b{background:var(--acc2);border:1px solid #C0CFEE;color:#1A3070}
 .info.gn{background:var(--grn2);border:1px solid #8ACBAA;color:#1A5530}
+.info.r{background:var(--red2);border:1px solid var(--red);color:var(--red)}
+#adm-regole-check .info{display:block}
 
 /* NAV BUTTONS */
 .nav{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap}
@@ -280,6 +282,8 @@ tbody tr:hover td{background:#F4F2EE}
 .adm-table tbody tr:last-child td{border-bottom:none}
 .adm-table tbody tr.inactive td{opacity:.45}
 .adm-table tbody tr:hover td{background:#F4F2EE}
+.adm-cond{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.2fr) auto;gap:4px;align-items:center;margin-top:3px}
+.adm-rule-art{border-top:1px dashed var(--brd);padding-top:6px;margin-top:6px}
 .adm-edit{background:none;border:1px solid transparent;border-radius:3px;padding:3px 6px;font-family:inherit;font-size:inherit;color:inherit;width:100%;outline:none;cursor:text}
 .adm-edit:hover{border-color:var(--brd)}
 .adm-edit:focus{border-color:var(--acc);background:var(--bg)}
@@ -370,6 +374,7 @@ tbody tr:hover td{background:#F4F2EE}
   <button class="cbtn" style="color:#fff;border-color:rgba(255,255,255,.35);background:transparent" onclick="setMode('cart')">Vedi lista →</button>
 </div>
 
+<script src="./regole.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 // DATABASE
@@ -538,42 +543,8 @@ function queryContenitori(motoreId){
     .map(([id,ct])=>({id,ct}));
 }
 
-// Valuta vincoli da rules.json e aggiunge righe BOM obbligatorie
-function valutaVincoli(motoreId, cavoId){
-  const extra=[];
-  if(!RULES.vincoli) return extra;
-  const cavo=DB.cavi[cavoId]||{};
-  const poli=cavo.attrs?cavo.attrs.poli:cavo.poli;
-  for(const v of RULES.vincoli){
-    let ok=false;
-    if(v.id==='CM8_5poli_kit') ok=(motoreId==='CM8'&&poli===5);
-    // pattern generico future-proof
-    if(ok) extra.push({cat:v.obbligatorio.cat,cod:v.obbligatorio.cod,d:v.obbligatorio.d,qty:1});
-  }
-  return extra;
-}
-
-// Valuta suggerimenti da rules.json
-function valutaSuggerimenti(motoreId, cavoId, lunM){
-  const sug=[];
-  if(!RULES.suggerimenti) return sug;
-  const cavo=DB.cavi[cavoId]||{};
-  const amp=cavo.attrs?cavo.attrs.amp:cavo.amp;
-  for(const r of RULES.suggerimenti){
-    let match=false;
-    if(r.condizione==='sempre') match=true;
-    else if(r.condizione==='cavo.lun_m > 20') match=(lunM>20);
-    else if(r.condizione==="motore == 'CM8'") match=(motoreId==='CM8');
-    if(!match) continue;
-    for(const a of (r.articoli||[])){
-      let take=true;
-      if(a.se==='cavo.amp <= 50') take=(amp<=50);
-      else if(a.se==='cavo.amp > 50') take=(amp>50);
-      if(take) sug.push({cat:a.cat,cod:a.cod,d:CATALOG_ITEMS.find(x=>x.cod===a.cod)?.d||a.cod,qty:1});
-    }
-  }
-  return sug;
-}
+// Articoli per descrizioni e categorie delle regole (anche quelli disattivati, per i controlli).
+const catalogoTutto=()=>window._catRaw?.catalogo||CATALOG_ITEMS;
 
 function wS0(){return`
   <div class="stitle">Seleziona il motore</div>
@@ -750,7 +721,6 @@ function wS6(){
 
 function wSummary(embed){
   const m=DB.motori[W.motore], c=DB.cavi[W.cavo];
-  const lunM=W.lun?W.lun.m:0;
 
   // Risolve variante connettore dinamicamente
   let connV=null;
@@ -787,11 +757,10 @@ function wSummary(embed){
   if(h&&!hawseInclusoId) BOM.push({cat:'Hawse Pipe',cod:h.c,d:h.d,qty:1});
   if(ct) BOM.push({cat:'Contenitore',cod:ct.c,d:`${ct.d} · ${ct.dim}`,qty:1});
 
-  // Vincoli da rules.json (es. kit 04041 per CM8 + 5 poli)
-  valutaVincoli(W.motore, W.cavo).forEach(r=>BOM.push(r));
-
-  // Suggerimenti da rules.json
-  const sug=valutaSuggerimenti(W.motore, W.cavo, lunM);
+  // Regole di rules.json: vincoli (righe obbligatorie) e suggerimenti, con la condizione «quando»
+  const esitoRegole=Regole.valuta(RULES, Regole.contesto(DB, W), catalogoTutto(), BOM.map(r=>r.cod));
+  esitoRegole.obbligatori.forEach(r=>BOM.push({cat:r.cat,cod:r.cod,d:r.d,qty:r.qty}));
+  const sug=esitoRegole.suggeriti;
 
   window._SUG=sug;
   window._WLABEL=`${W.motore} ${W.ten}${W.lun?' · '+W.lun.m+'m':''}`;
@@ -818,8 +787,8 @@ function renderBOM(isKitView){
     <tr style="opacity:.58">
       <td><span class="pcat" style="color:var(--gld)">${p.cat}</span></td>
       <td><span class="pcode" style="color:var(--gld)">${p.cod}</span></td>
-      <td>${p.d}</td>
-      <td>—</td>
+      <td>${p.d}${p.motivo?`<br><small style="color:var(--gld)">${esc(p.motivo)}</small>`:''}</td>
+      <td>${p.qty>1?p.qty:'—'}</td>
       <td><button class="add-btn" onclick="bomAddSug(${JSON.stringify(p).replace(/"/g,'&quot;')})">+ aggiungi</button></td>
     </tr>`).join('');
 
@@ -1578,82 +1547,171 @@ function admAutoFix(kitId, oldCod, newCod){
 }
 
 // ── REGOLE ────────────────────────────────────────────────────
-function admRenderRegole(){
-  if(!_admRules){openAdmin();return;}
-  const vincoli=_admRules.vincoli||[];
-  const sug=_admRules.suggerimenti||[];
-
-  const rowsVincoli=vincoli.map((v,i)=>`
-    <div class="adm-rule-card" style="border:1px solid var(--brd);border-radius:var(--r);padding:12px;margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <span class="pcat">Vincolo</span>
-        <button class="adm-toggle off" onclick="admRemoveRule('vincoli',${i})" title="Rimuovi vincolo">🗑</button>
-      </div>
-      <div style="display:grid;gap:4px">
-        <label style="font-size:.62rem;color:var(--mut)">ID</label>
-        <input class="adm-edit" value="${esc(v.id||'')}" oninput="_admRules.vincoli[${i}].id=this.value">
-        <label style="font-size:.62rem;color:var(--mut)">Descrizione</label>
-        <input class="adm-edit" value="${esc(v.descrizione||'')}" oninput="_admRules.vincoli[${i}].descrizione=this.value">
-        <label style="font-size:.62rem;color:var(--mut)">Condizione</label>
-        <input class="adm-edit" style="font-family:var(--mono)" value="${esc(v.condizione||'')}" oninput="_admRules.vincoli[${i}].condizione=this.value">
-        <label style="font-size:.62rem;color:var(--mut)">Codice obbligatorio</label>
-        <input class="adm-edit" style="font-family:var(--mono)" value="${esc(v.obbligatorio?.cod||'')}" oninput="_admRules.vincoli[${i}].obbligatorio=Object.assign({},_admRules.vincoli[${i}].obbligatorio,{cod:this.value})">
-        <label style="font-size:.62rem;color:var(--mut)">Categoria BOM</label>
-        <input class="adm-edit" value="${esc(v.obbligatorio?.cat||'')}" oninput="_admRules.vincoli[${i}].obbligatorio=Object.assign({},_admRules.vincoli[${i}].obbligatorio,{cat:this.value})">
-        <label style="font-size:.62rem;color:var(--mut)">Descrizione articolo</label>
-        <input class="adm-edit" value="${esc(v.obbligatorio?.d||'')}" oninput="_admRules.vincoli[${i}].obbligatorio=Object.assign({},_admRules.vincoli[${i}].obbligatorio,{d:this.value})">
-      </div>
+// Condizioni «quando» come righe dell'editor: campo, operatore, valore.
+const OP_REGOLE=[['=','è'],['in','è uno tra'],['!=','diverso da'],['>','>'],['>=','≥'],['<','<'],['<=','≤']];
+function quandoInRighe(q){
+  const righe=[];
+  for(const [k,v] of Object.entries(q||{})){
+    if(Array.isArray(v)) righe.push({k,op:'in',v:v.join(Regole.TIPI[k]==='numero'?' ':', ')});
+    else if(v&&typeof v==='object') for(const [op,x] of Object.entries(v)) righe.push({k,op,v:String(x)});
+    else righe.push({k,op:'=',v:String(v)});
+  }
+  return righe;
+}
+// Il valore scritto diventa numero o sì/no solo per i campi di quel tipo: i codici (es. 05010) restano testo.
+function valoreRegola(t,k){
+  t=String(t).trim();
+  const tipo=Regole.TIPI[k];
+  if(tipo==='numero'&&/^-?\d+([.,]\d+)?$/.test(t)) return Number(t.replace(',','.'));
+  if(tipo==='sino'&&(t==='true'||t==='false'||t==='sì'||t==='si'||t==='no')) return t==='true'||t==='sì'||t==='si';
+  return t;
+}
+function righeInQuando(righe){
+  const q={};
+  for(const r of righe){
+    if(!r.k) continue;
+    if(r.op==='=') q[r.k]=valoreRegola(r.v,r.k);
+    else if(r.op==='in') q[r.k]=String(r.v).split(r.k in Regole.TIPI&&Regole.TIPI[r.k]==='numero'?/[;\s]+/:',').map(x=>x.trim()).filter(Boolean).map(x=>valoreRegola(x,r.k));
+    else{
+      if(!q[r.k]||typeof q[r.k]!=='object'||Array.isArray(q[r.k])) q[r.k]={};
+      q[r.k][r.op]=r.op==='!='?valoreRegola(r.v,r.k):Number(String(r.v).replace(',','.'));
+    }
+  }
+  return q;
+}
+// Percorso di una regola o di un suo articolo: "vincoli.0", "suggerimenti.1.articoli.0".
+const admRegola=path=>path.split('.').reduce((o,k)=>o?.[k],_admRules);
+function admCond(path,i,campo,valore,ridisegna){
+  const o=admRegola(path);
+  const righe=quandoInRighe(o.quando);
+  righe[i][campo]=valore;
+  o.quando=righeInQuando(righe);
+  if(ridisegna) admRenderRegole(); else admControllaRegole();
+}
+function admCondAdd(path){
+  const o=admRegola(path);
+  const righe=quandoInRighe(o.quando);
+  const usati=new Set(righe.map(r=>r.k));
+  righe.push({k:Object.keys(Regole.CAMPI).find(k=>!usati.has(k))||'motore',op:'=',v:''});
+  o.quando=righeInQuando(righe);
+  admRenderRegole();
+}
+function admCondDel(path,i){
+  const o=admRegola(path);
+  const righe=quandoInRighe(o.quando);
+  righe.splice(i,1);
+  const q=righeInQuando(righe);
+  // Sugli articoli una condizione vuota si toglie; sulle regole resta {} (= sempre).
+  if(path.includes('.articoli.')&&!Object.keys(q).length) delete o.quando; else o.quando=q;
+  admRenderRegole();
+}
+function admEditorQuando(path,sempre){
+  const o=admRegola(path);
+  const righe=quandoInRighe(o.quando);
+  const p=esc(path);
+  const rr=righe.map((r,i)=>`
+    <div class="adm-cond">
+      <select class="adm-edit" onchange="admCond('${p}',${i},'k',this.value,true)">${Object.keys(Regole.CAMPI).map(k=>`<option value="${k}" ${k===r.k?'selected':''} title="${esc(Regole.CAMPI[k])}">${k}</option>`).join('')}</select>
+      <select class="adm-edit" onchange="admCond('${p}',${i},'op',this.value,true)">${OP_REGOLE.map(([op,l])=>`<option value="${op}" ${op===r.op?'selected':''}>${l}</option>`).join('')}</select>
+      <input class="adm-edit" style="font-family:var(--mono)" value="${esc(r.v)}" list="dl-regole-${esc(r.k)}" placeholder="${r.op==='in'?(Regole.TIPI[r.k]==='numero'?'numeri separati da spazio':'valori separati da virgola'):'valore'}" onchange="admCond('${p}',${i},'v',this.value,false)">
+      <button class="adm-toggle off" onclick="admCondDel('${p}',${i})" title="Togli condizione">✕</button>
     </div>`).join('');
-
-  const rowsSug=sug.map((r,i)=>{
-    const arts=(r.articoli||[]).map((a,j)=>`
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:4px;align-items:end;margin-top:4px">
-        <div>
-          <label style="font-size:.58rem;color:var(--mut)">Codice</label>
-          <input class="adm-edit" style="font-family:var(--mono)" value="${esc(a.cod||'')}" oninput="_admRules.suggerimenti[${i}].articoli[${j}].cod=this.value">
-        </div>
-        <div>
-          <label style="font-size:.58rem;color:var(--mut)">Cat. BOM</label>
-          <input class="adm-edit" value="${esc(a.cat||'')}" oninput="_admRules.suggerimenti[${i}].articoli[${j}].cat=this.value">
-        </div>
-        <div>
-          <label style="font-size:.58rem;color:var(--mut)">Condizione (se)</label>
-          <input class="adm-edit" style="font-family:var(--mono)" value="${esc(a.se||'')}" oninput="_admRules.suggerimenti[${i}].articoli[${j}].se=this.value||undefined">
-        </div>
-        <button class="adm-toggle off" style="margin-bottom:2px" onclick="admRemoveSugArticolo(${i},${j})" title="Rimuovi articolo">✕</button>
-      </div>`).join('');
-    return`
+  return`${rr||`<div style="font-size:.72rem;color:var(--mut);margin:2px 0">${sempre}</div>`}
+    <button class="cbtn" style="margin-top:4px;font-size:.62rem;padding:3px 8px;justify-self:start;width:auto" onclick="admCondAdd('${p}')">+ condizione</button>`;
+}
+function admCardRegola(tipo,i){
+  const r=_admRules[tipo][i];
+  const path=`${tipo}.${i}`;
+  const vincolo=tipo==='vincoli';
+  const lab=t=>`<label style="font-size:.62rem;color:var(--mut)">${t}</label>`;
+  const arts=(r.articoli||[]).map((a,j)=>{
+    const ap=`${path}.articoli.${j}`;
+    return`<div class="adm-rule-art">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr ${vincolo?'1.4fr ':''}60px auto;gap:4px;align-items:end">
+        <div>${lab('Codice')}<input class="adm-edit" style="font-family:var(--mono)" list="dl-regole-codici" value="${esc(a.cod||'')}" onchange="admRegola('${ap}').cod=this.value.trim();admRenderRegole()"></div>
+        <div>${lab('Cat. BOM')}<input class="adm-edit" value="${esc(a.cat||'')}" placeholder="dal catalogo" oninput="admSetOpz('${ap}','cat',this.value)"></div>
+        ${vincolo?`<div>${lab('Descrizione')}<input class="adm-edit" value="${esc(a.d||'')}" placeholder="dal catalogo" oninput="admSetOpz('${ap}','d',this.value)"></div>`:''}
+        <div>${lab('Q.tà')}<input class="adm-edit" type="number" min="1" value="${esc(a.qty||1)}" onchange="admSetQty('${ap}',this.value)"></div>
+        <button class="adm-toggle off" style="margin-bottom:2px" onclick="admRemoveArticolo('${path}',${j})" title="Rimuovi articolo">✕</button>
+      </div>
+      <div style="margin-top:4px">${lab('Solo se')}${admEditorQuando(ap,'sempre, quando vale la regola')}</div>
+    </div>`;}).join('');
+  return`
     <div class="adm-rule-card" style="border:1px solid var(--brd);border-radius:var(--r);padding:12px;margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <span class="pcat" style="color:var(--gld)">Suggerimento</span>
-        <button class="adm-toggle off" onclick="admRemoveRule('suggerimenti',${i})" title="Rimuovi suggerimento">🗑</button>
+        <span class="pcat" ${vincolo?'':'style="color:var(--gld)"'}>${vincolo?'Vincolo':'Suggerimento'}</span>
+        <button class="adm-toggle off" onclick="admRemoveRule('${tipo}',${i})" title="Rimuovi regola">🗑</button>
       </div>
       <div style="display:grid;gap:4px">
-        <label style="font-size:.62rem;color:var(--mut)">Condizione</label>
-        <input class="adm-edit" style="font-family:var(--mono)" value="${esc(r.condizione||'')}" oninput="_admRules.suggerimenti[${i}].condizione=this.value">
-        <label style="font-size:.62rem;color:var(--mut)">Messaggio</label>
-        <input class="adm-edit" value="${esc(r.messaggio||'')}" oninput="_admRules.suggerimenti[${i}].messaggio=this.value">
+        ${vincolo?`${lab('ID')}<input class="adm-edit" value="${esc(r.id||'')}" oninput="_admRules.vincoli[${i}].id=this.value;admControllaRegole()">
+        ${lab('Descrizione')}<input class="adm-edit" value="${esc(r.descrizione||'')}" oninput="_admRules.vincoli[${i}].descrizione=this.value">`
+        :`${lab('Messaggio (compare sotto l\'articolo suggerito)')}<input class="adm-edit" value="${esc(r.messaggio||'')}" oninput="_admRules.suggerimenti[${i}].messaggio=this.value">`}
+        ${lab('Quando')}${admEditorQuando(path,'sempre')}
       </div>
       <div style="margin-top:8px">
-        <label style="font-size:.62rem;color:var(--mut)">Articoli suggeriti</label>
+        ${lab(vincolo?'Articoli obbligatori':'Articoli suggeriti')}
         ${arts}
-        <button class="cbtn" style="margin-top:6px;font-size:.65rem" onclick="admAddSugArticolo(${i})">+ Articolo</button>
+        <button class="cbtn" style="margin-top:6px;font-size:.65rem" onclick="admAddArticolo('${path}')">+ Articolo</button>
       </div>
-    </div>`}).join('');
+    </div>`;
+}
+function admSetOpz(path,k,v){
+  const o=admRegola(path);
+  if(v.trim()) o[k]=v; else delete o[k];
+}
+function admSetQty(path,v){
+  const o=admRegola(path);
+  const n=parseInt(v,10);
+  if(n>1) o.qty=n; else delete o.qty;
+  admControllaRegole();
+}
+/** Articoli noti a regole e controlli: catalogo in modifica più quelli disattivati. */
+function admCatalogoRegole(){
+  const ed=_admCat?.catalogo||[];
+  const visti=new Set(ed.map(a=>a.cod));
+  return [...ed,...(window._catRaw?.catalogo||[]).filter(a=>!visti.has(a.cod))];
+}
+function admControllaRegole(){
+  const box=document.getElementById('adm-regole-check');
+  if(!box) return {errori:[],avvisi:[]};
+  const e=Regole.valida(_admRules,admCatalogoRegole(),DB);
+  box.innerHTML=e.errori.length
+    ?`<div class="info r"><strong>${e.errori.length} errori</strong>: l'esportazione è bloccata.<ul style="margin:4px 0 0 18px">${e.errori.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`
+    :`<div class="info gn">✓ Nessun errore.</div>`;
+  if(e.avvisi.length) box.innerHTML+=`<div class="info g"><ul style="margin:0 0 0 18px">${e.avvisi.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  return e;
+}
 
-  document.getElementById('adm-body').innerHTML=`
-    <div class="stitle" style="font-size:1.1rem;margin-bottom:4px">Vincoli (kit obbligatori)</div>
-    <div class="shint" style="margin-bottom:10px">Regole che aggiungono automaticamente un articolo alla distinta in base alla configurazione scelta.</div>
-    ${rowsVincoli||'<div style="color:var(--mut);font-size:.75rem;margin-bottom:8px">Nessun vincolo definito.</div>'}
+function admRenderRegole(){
+  if(!_admRules){openAdmin();return;}
+  _admRules.vincoli=_admRules.vincoli||[];
+  _admRules.suggerimenti=_admRules.suggerimenti||[];
+  const noti=Regole.valoriNoti(DB);
+  const datalist=Object.entries(noti).map(([k,vs])=>`<datalist id="dl-regole-${k}">${vs.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`).join('')
+    +`<datalist id="dl-regole-codici">${admCatalogoRegole().map(a=>`<option value="${esc(a.cod)}">${esc(a.d)}</option>`).join('')}</datalist>`;
+  const sc=document.getElementById('adm-body').scrollTop;
+  document.getElementById('adm-body').innerHTML=`${datalist}
+    <div id="adm-regole-check"></div>
+    <div class="stitle" style="font-size:1.1rem;margin:14px 0 4px">Vincoli (articoli obbligatori)</div>
+    <div class="shint" style="margin-bottom:10px">Aggiungono articoli alla distinta quando la configurazione soddisfa la condizione.</div>
+    ${_admRules.vincoli.map((_,i)=>admCardRegola('vincoli',i)).join('')||'<div style="color:var(--mut);font-size:.75rem;margin-bottom:8px">Nessun vincolo definito.</div>'}
     <button class="cbtn" onclick="admAddVincolo()">+ Aggiungi vincolo</button>
     <hr style="border:none;border-top:1px solid var(--brd);margin:18px 0">
     <div class="stitle" style="font-size:1.1rem;margin-bottom:4px">Suggerimenti</div>
-    <div class="shint" style="margin-bottom:10px">Articoli proposti nella sezione suggerimenti del riepilogo BOM.</div>
-    ${rowsSug||'<div style="color:var(--mut);font-size:.75rem;margin-bottom:8px">Nessun suggerimento definito.</div>'}
+    <div class="shint" style="margin-bottom:10px">Articoli proposti sotto la distinta, con il messaggio, quando la configurazione soddisfa la condizione.</div>
+    ${_admRules.suggerimenti.map((_,i)=>admCardRegola('suggerimenti',i)).join('')||'<div style="color:var(--mut);font-size:.75rem;margin-bottom:8px">Nessun suggerimento definito.</div>'}
     <button class="cbtn" onclick="admAddSuggerimento()">+ Aggiungi suggerimento</button>
     <hr style="border:none;border-top:1px solid var(--brd);margin:18px 0">
-    <div class="shint" style="margin-bottom:12px">⚠ Le condizioni per i <strong>vincoli</strong> con ID personalizzato richiedono anche l'aggiornamento della funzione <code>valutaVincoli()</code> nel codice sorgente. Le condizioni dei <strong>suggerimenti</strong> (<code>sempre</code>, <code>cavo.lun_m > 20</code>, <code>motore == 'CM8'</code>) vengono valutate dinamicamente.</div>
-    <button class="cbtn acc" onclick="admExportRules()">⬇ Esporta rules.json</button>`;
+    <details class="shint" style="margin-bottom:12px"><summary style="cursor:pointer">Campi e operatori delle condizioni</summary>
+      <div style="margin-top:6px">Tutte le condizioni di una regola devono valere insieme; nessuna condizione = sempre. Operatori: è, è uno tra (valori separati da virgola), diverso da, &gt;, ≥, &lt;, ≤ (per i numeri).</div>
+      <ul style="margin:6px 0 0 18px">${Object.entries(Regole.CAMPI).map(([k,d])=>`<li><code>${k}</code>: ${esc(d)}</li>`).join('')}</ul>
+    </details>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="cbtn" onclick="admApplicaRegole()">✓ Prova nel wizard</button>
+      <button class="cbtn acc" onclick="admExportRules()">⬇ Esporta rules.json</button>
+    </div>`;
+  document.getElementById('adm-body').scrollTop=sc;
+  admControllaRegole();
 }
 
 function admRemoveRule(type, idx){
@@ -1662,37 +1720,39 @@ function admRemoveRule(type, idx){
   admRenderRegole();
 }
 
-function admRemoveSugArticolo(sugIdx, artIdx){
-  _admRules.suggerimenti[sugIdx].articoli.splice(artIdx,1);
+function admRemoveArticolo(path, idx){
+  admRegola(path).articoli.splice(idx,1);
   admRenderRegole();
 }
 
 function admAddVincolo(){
-  _admRules.vincoli=_admRules.vincoli||[];
-  _admRules.vincoli.push({
-    id:'nuovo_vincolo',
-    descrizione:'',
-    condizione:'motore == \'CM8\'',
-    obbligatorio:{cod:'',cat:'Kit obbligatorio',d:''}
-  });
+  _admRules.vincoli.push({id:'vincolo_'+(_admRules.vincoli.length+1),descrizione:'',quando:{motore:''},articoli:[{cod:'',cat:'Kit obbligatorio'}]});
   admRenderRegole();
 }
 
 function admAddSuggerimento(){
-  _admRules.suggerimenti=_admRules.suggerimenti||[];
-  _admRules.suggerimenti.push({condizione:'sempre',messaggio:'',articoli:[]});
+  _admRules.suggerimenti.push({messaggio:'',quando:{},articoli:[{cod:''}]});
   admRenderRegole();
 }
 
-function admAddSugArticolo(sugIdx){
-  _admRules.suggerimenti[sugIdx].articoli=_admRules.suggerimenti[sugIdx].articoli||[];
-  _admRules.suggerimenti[sugIdx].articoli.push({cod:'',cat:'Accessorio'});
+function admAddArticolo(path){
+  const r=admRegola(path);
+  (r.articoli=r.articoli||[]).push({cod:''});
   admRenderRegole();
+}
+
+/** Usa subito le regole in modifica nel wizard (solo su questo dispositivo, fino al prossimo avvio). */
+function admApplicaRegole(){
+  const e=admControllaRegole();
+  if(e.errori.length){alert('Correggi prima gli errori segnalati in alto.');return;}
+  RULES=JSON.parse(JSON.stringify(_admRules));
+  alert('Regole applicate al wizard fino alla chiusura della pagina. Per renderle definitive esporta rules.json e caricalo nel repository.');
 }
 
 // ── EXPORT ─────────────────────────────────────────────────────
 function admExportRules(){
   if(!_admRules){alert('Nessuna regola in editing.');return;}
+  if(admControllaRegole().errori.length){alert('Correggi prima gli errori segnalati in alto: l\'esportazione è bloccata.');return;}
   const out=JSON.parse(JSON.stringify(_admRules));
   const now=new Date();
   const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
