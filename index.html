@@ -336,6 +336,7 @@ tbody tr:hover td{background:#F4F2EE}
   <div class="hr"><div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it" onclick="setLang('it')">IT</button><button data-l="en" onclick="setLang('en')">EN</button></div>Made with ❤️ by DF · IT · Rev. 2 Beta · 2026</div>
 </header>
 <div id="home-nav"></div>
+<div id="bozza"></div>
 <div id="content"></div>
 </div>
 
@@ -361,10 +362,12 @@ tbody tr:hover td{background:#F4F2EE}
     <button class="adm-close" onclick="closeAdmin()">×</button>
   </div>
   <div class="adm-tabs">
-    <button class="adm-tab on" onclick="admTab('editor',this)">📋 Editor articoli</button>
-    <button class="adm-tab" onclick="admTab('import',this)">⬆ Import CSV</button>
-    <button class="adm-tab" onclick="admTab('audit',this)">🔍 Audit kit</button>
-    <button class="adm-tab" onclick="admTab('regole',this)">📐 Regole</button>
+    <button class="adm-tab on" data-tab="editor" onclick="admTab('editor',this)">📋 Editor articoli</button>
+    <button class="adm-tab" data-tab="import" onclick="admTab('import',this)">⬆ Import CSV</button>
+    <button class="adm-tab" data-tab="audit" onclick="admTab('audit',this)">🔍 Audit kit</button>
+    <button class="adm-tab" data-tab="regole" onclick="admTab('regole',this)">📐 Regole</button>
+    <button class="adm-tab" data-tab="modifiche" onclick="admTab('modifiche',this)">✎ Modifiche</button>
+    <button class="adm-tab" data-tab="controllo" onclick="admTab('controllo',this)">✓ Controllo</button>
   </div>
   <div class="adm-body" id="adm-body"></div>
   <div class="adm-export-bar" id="adm-export-bar">
@@ -380,6 +383,7 @@ tbody tr:hover td{background:#F4F2EE}
 </div>
 
 <script src="./regole.js"></script>
+<script src="./modifiche.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 // DATABASE
@@ -391,6 +395,10 @@ let DB = {};
 let PRESETS = [];
 let CATALOG_ITEMS = [];
 let RULES = {};
+// Catalogo e regole pubblicati (i file), e bozza: modifiche dell'admin salvate su questo dispositivo.
+let ORIG = null;
+let BOZZA = null;   // {catalog, rules} o null
+const clona = v => v===undefined ? undefined : JSON.parse(JSON.stringify(v));
 
 // ═══════════════════════════════════════════════════════════════
 // LINGUA (IT/EN)
@@ -1326,7 +1334,7 @@ document.querySelector('.hb').addEventListener('click',()=>{
   if(_admClicks>=3){_admClicks=0;openAdmin();}
 });
 
-function openAdmin(){
+function openAdmin(tab){
   // deep-copy del catalogo in memoria per editing locale
   // Copia del catalogo com'è nel file: articoli disattivati compresi e senza i campi alias di hydrate().
   _admCat=window._catRaw?JSON.parse(JSON.stringify(window._catRaw)):JSON.parse(JSON.stringify({
@@ -1339,14 +1347,16 @@ function openAdmin(){
     catalogo:   [...CATALOG_ITEMS],
     kit_preset: PRESETS,
   }));
-  _admRules=JSON.parse(JSON.stringify(RULES));
+  _admRules=clona(BOZZA?BOZZA.rules:(ORIG?ORIG.rules:RULES));
   document.getElementById('adm-ver').textContent='v'+(_admCat._meta.version||'?')+' · '+(_admCat._meta.updated||'');
   document.getElementById('admin-panel').classList.add('show');
-  admTab('editor', document.querySelector('.adm-tab'));
+  admAggiornaTab();
+  admTab(tab||'editor', document.querySelector(`.adm-tab[data-tab="${tab||'editor'}"]`));
 }
 
 function closeAdmin(){
   document.getElementById('admin-panel').classList.remove('show');
+  aggiornaBannerBozza();
 }
 
 function admTab(tab, btn){
@@ -1354,8 +1364,10 @@ function admTab(tab, btn){
   document.querySelectorAll('.adm-tab').forEach(b=>b.classList.remove('on'));
   if(btn) btn.classList.add('on');
   document.getElementById('adm-export-bar').style.display=
-    (tab==='editor')?'flex':'none';
+    (tab==='editor'||tab==='modifiche'||tab==='controllo')?'flex':'none';
   if(tab==='editor')       admRenderEditor();
+  else if(tab==='modifiche') admRenderModifiche();
+  else if(tab==='controllo') admRenderControllo();
   else if(tab==='import')  admRenderImport();
   else if(tab==='audit')   admRenderAudit();
   else if(tab==='regole')  admRenderRegole();
@@ -1376,7 +1388,9 @@ function admRenderEditor(){
     const ri=all.indexOf(a);
     const subbg=a.sostituito_da?'var(--gld2)':'';
     return`<tr class="${a.attivo===false?'inactive':''}">
-      <td><span class="adm-cod">${esc(a.cod)}</span></td>
+      <td><span class="adm-cod">${esc(a.cod)}</span>
+        <button class="cbtn" style="padding:1px 6px;font-size:.55rem" title="Cambia codice" onclick="admCambiaCodice(${ri})">⇄</button>
+        ${a.codici_precedenti?.length?`<div style="font-size:.6rem;color:var(--mut)">prima: ${a.codici_precedenti.map(esc).join(', ')}</div>`:''}</td>
       <td><input class="adm-edit" value="${esc(a.d)}" placeholder="IT"
         oninput="_admCat.catalogo[${ri}].d=this.value;admMarkSaved(false)">
         <input class="adm-edit" style="color:var(--mut)" value="${esc(a.d_en||'')}" placeholder="EN"
@@ -1440,10 +1454,97 @@ function admAddArticolo(){
 }
 
 function admMarkSaved(saved){
+  if(!saved) admSalvaBozza();
   const el=document.getElementById('adm-save-status');
   if(!el) return;
-  el.textContent=saved?'✓ Salvato':'● Modifiche non esportate';
+  el.textContent=saved?'✓ Esportato: carica il file nel repository'
+    :BOZZA?'● Modifiche salvate su questo dispositivo, non ancora esportate':'';
   el.style.color=saved?'var(--grn)':'var(--gld)';
+}
+
+// ── BOZZA, MODIFICHE, CONTROLLO ───────────────────────────────
+const admVoci=()=>_admCat&&ORIG?Modifiche.elencoModifiche(ORIG,{catalog:_admCat,rules:_admRules}):[];
+/** Salva le modifiche sul dispositivo e le fa usare all'app; tornati uguali al pubblicato, la bozza sparisce. */
+function admSalvaBozza(){
+  if(!_admCat||!_admRules||!ORIG) return;
+  if(!admVoci().length){
+    BOZZA=null;
+    try{localStorage.removeItem('cm_bozza');}catch{}
+    hydrate(clona(ORIG.catalog), clona(ORIG.rules));
+  } else {
+    BOZZA={catalog:clona(_admCat), rules:clona(_admRules), quando:new Date().toISOString()};
+    try{localStorage.setItem('cm_bozza',JSON.stringify(BOZZA));}
+    catch{alert('Impossibile salvare le modifiche su questo dispositivo: resteranno solo fino alla chiusura della pagina.');}
+    usaBozza();
+  }
+  admAggiornaTab();
+}
+function admAggiornaTab(){
+  const n=admVoci().length, e=_admCat?Modifiche.valida(_admCat,_admRules,Regole).errori.length:0;
+  const b=document.querySelector('.adm-tab[data-tab="modifiche"]'); if(b) b.textContent=`✎ Modifiche${n?` (${n})`:''}`;
+  const c=document.querySelector('.adm-tab[data-tab="controllo"]'); if(c) c.textContent=`${e?'⚠':'✓'} Controllo${e?` (${e})`:''}`;
+}
+function admRenderModifiche(){
+  const voci=admVoci();
+  const body=document.getElementById('adm-body');
+  if(!voci.length){body.innerHTML=`<div class="info gn">✓ Nessuna modifica rispetto al catalogo e alle regole pubblicati.</div>`;return;}
+  const AZ={nuovo:['+','var(--grn)','nuovo'],modificato:['~','var(--acc)','modificato'],rimosso:['−','var(--red)','eliminato'],codice:['→','var(--acc)','nuovo codice']};
+  const TIPO={articolo:'Articolo',kit:'Kit',wizard:'Dati wizard',regola:'Regole'};
+  const val=v=>v===''?'—':esc(v);
+  const righe=voci.map((v,i)=>{
+    const [segno,col,nome]=AZ[v.azione];
+    const dettagli=[
+      ...(v.azione==='codice'?[`${esc(v.da)} → ${esc(v.nome)}`]:[]),
+      ...(v.cambi||[]).map(c=>`<b>${esc(c.campo)}</b>: ${val(c.da)} → ${val(c.a)}`),
+    ];
+    return `<tr><td style="color:${col};font-weight:600;width:18px">${segno}</td>
+      <td>${TIPO[v.tipo]}<br><small style="color:var(--mut)">${nome}</small></td>
+      <td><span class="adm-cod">${esc(v.nome)}</span>${dettagli.length?`<div style="font-size:.7rem;color:var(--mut);margin-top:3px">${dettagli.join('<br>')}</div>`:''}</td>
+      <td style="text-align:right"><button class="cbtn" onclick="admAnnulla(${i})">↶ Annulla</button></td></tr>`;
+  }).join('');
+  body.innerHTML=`
+    <div class="shint">Rispetto al catalogo e alle regole pubblicati. Le modifiche sono salvate su questo dispositivo e l'app le usa già; per tutti gli altri valgono dopo aver esportato catalog.json e rules.json e averli caricati nel repository.</div>
+    <table class="adm-table" style="margin-top:10px"><thead><tr><th></th><th>Cosa</th><th>Dettaglio</th><th></th></tr></thead><tbody>${righe}</tbody></table>
+    <div style="margin-top:14px"><button class="cbtn" style="color:var(--red);border-color:var(--red)" onclick="admScarta()">✕ Scarta tutte le modifiche</button></div>`;
+}
+function admAnnulla(i){
+  const voce=admVoci()[i]; if(!voce) return;
+  Modifiche.annulla(ORIG,{catalog:_admCat,rules:_admRules},voce);
+  admMarkSaved(false);
+  admRenderModifiche();
+}
+function admScarta(){
+  if(!confirm('Scartare tutte le modifiche fatte su questo dispositivo?')) return;
+  _admCat=clona(ORIG.catalog); _admRules=clona(ORIG.rules);
+  admMarkSaved(false);
+  admRenderModifiche();
+}
+function admRenderControllo(){
+  const {errori,avvisi}=Modifiche.valida(_admCat,_admRules,Regole);
+  document.getElementById('adm-body').innerHTML=
+    (errori.length?`<div class="info r" style="display:block"><strong>${errori.length} errori: l'esportazione è bloccata.</strong><ul style="margin:4px 0 0 18px">${errori.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`
+      :`<div class="info gn">✓ Nessun errore: catalog.json e rules.json si possono esportare.</div>`)
+    +(avvisi.length?`<div class="info g" style="display:block"><strong>${avvisi.length} avvisi</strong><ul style="margin:4px 0 0 18px">${avvisi.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:'');
+}
+/** Errori del controllo: blocca l'esportazione e porta alla scheda Controllo. */
+function admBloccaSeErrori(){
+  const e=Modifiche.valida(_admCat,_admRules,Regole).errori;
+  if(!e.length) return false;
+  alert(`${e.length} errori: l'esportazione è bloccata. Vedi la scheda Controllo.`);
+  admTab('controllo', document.querySelector('.adm-tab[data-tab="controllo"]'));
+  return true;
+}
+function admCambiaCodice(ri){
+  const a=_admCat.catalogo[ri];
+  const nuovo=(prompt(`Nuovo codice per ${a.cod}:`,a.cod)||'').trim();
+  if(!nuovo||nuovo===a.cod) return;
+  if(_admCat.catalogo.some(x=>x.cod===nuovo)){alert(`${nuovo}: codice già presente.`);return;}
+  const rif=Modifiche.riferimenti(_admCat,_admRules,a.cod);
+  if(!confirm(`${a.cod} → ${nuovo}\n${rif.length?`Viene aggiornato anche in: ${rif.join(', ')}.`:'Non è citato altrove.'}\nIl codice vecchio resta tra i codici precedenti, così i kit salvati che lo usano si possono aggiornare.`)) return;
+  Modifiche.cambiaCodice(_admCat,_admRules,a.cod,nuovo);
+  _admQ=nuovo;
+  admMarkSaved(false);
+  admRenderEditor();
 }
 
 // ── IMPORT CSV ────────────────────────────────────────────────
@@ -1585,19 +1686,24 @@ function admApplyDiff(){
   _admDiff=null;
   admMarkSaved(false);
   alert(`Applicate: ${d.nuovi.length} nuovi, ${d.cambiati.length} aggiornati, ${d.discontinuati.length} marcati inattivi.${enDaRivedere.length?`\nDescrizione inglese da rivedere (cambiato l'italiano): ${enDaRivedere.join(', ')}.`:''}\nEsporta il JSON e sostituisci catalog.json nel repo per rendere permanenti le modifiche.`);
-  admTab('editor', document.querySelectorAll('.adm-tab')[0]);
+  admTab('editor', document.querySelector('.adm-tab[data-tab="editor"]'));
 }
 
 // ── AUDIT KIT ─────────────────────────────────────────────────
 function admRenderAudit(){
-  const allKits=[...getUserKits(), ...PRESETS];
+  const allKits=[...getUserKits(), ...(_admCat?.kit_preset||PRESETS)];
   const catMap=Object.fromEntries((_admCat?.catalogo||CATALOG_ITEMS).map(a=>[a.cod,a]));
+  // Codici cambiati: il vecchio codice porta all'articolo che ora lo ha tra i precedenti.
+  const precMap={};
+  (_admCat?.catalogo||[]).forEach(a=>(a.codici_precedenti||[]).forEach(c=>{if(!catMap[c]) precMap[c]=a;}));
 
   const results=allKits.map(kit=>{
     const issues=[];
     (kit.bom||[]).forEach(row=>{
       const art=catMap[row.cod];
-      if(!art){
+      if(!art&&precMap[row.cod]){
+        issues.push({tipo:'renamed',cod:row.cod,d:row.d,msg:`Codice cambiato → nuovo codice: ${precMap[row.cod].cod}`,sub:precMap[row.cod].cod});
+      } else if(!art){
         // Codice non in catalogo: potrebbe essere articolo esterno, non è un errore
         issues.push({tipo:'external',cod:row.cod,d:row.d,msg:'Non in catalogo (articolo esterno o codice libero)'});
       } else if(art.attivo===false){
@@ -1656,15 +1762,18 @@ function admRenderAudit(){
 function admAutoFix(kitId, oldCod, newCod){
   // Aggiorna il codice nel kit localStorage
   const kits=getUserKits();
-  const kit=kits.find(k=>k.id===kitId);
-  if(!kit){alert('Kit solo preset: non modificabile da qui.');return;}
-  const row=kit.bom.find(r=>r.cod===oldCod);
-  if(!row) return;
+  const mio=kits.find(k=>k.id===kitId);
+  // Kit preconfigurato: si aggiorna nella bozza del catalogo (va poi esportato come il resto).
+  const kit=mio||(_admCat?.kit_preset||[]).find(k=>k.id===kitId);
+  if(!kit) return;
   const newArt=(_admCat?.catalogo||CATALOG_ITEMS).find(a=>a.cod===newCod);
-  if(newArt&&newArt.d) row.d=newArt.d;
-  row.cod=newCod;
-  saveUserKits(kits);
-  alert('Kit aggiornato. Riapri il kit per verificare.');
+  (kit.bom||[]).filter(r=>r.cod===oldCod).forEach(row=>{
+    if(newArt&&newArt.d) row.d=newArt.d;
+    if(newArt&&newArt.d_en) row.d_en=newArt.d_en;
+    row.cod=newCod;
+  });
+  if(mio){saveUserKits(kits);alert('Kit aggiornato. Riapri il kit per verificare.');}
+  else admMarkSaved(false);
   admRenderAudit();
 }
 
@@ -1766,7 +1875,7 @@ function admCardRegola(tipo,i){
       </div>
       <div style="display:grid;gap:4px">
         ${vincolo?`${lab('ID')}<input class="adm-edit" value="${esc(r.id||'')}" oninput="_admRules.vincoli[${i}].id=this.value;admControllaRegole()">
-        ${lab('Descrizione')}<input class="adm-edit" value="${esc(r.descrizione||'')}" oninput="_admRules.vincoli[${i}].descrizione=this.value">`
+        ${lab('Descrizione')}<input class="adm-edit" value="${esc(r.descrizione||'')}" oninput="_admRules.vincoli[${i}].descrizione=this.value;admControllaRegole()">`
         :`${lab('Messaggio (compare sotto l\'articolo suggerito; IT / EN)')}${admInputTesto(path,'messaggio','')}`}
         ${lab('Quando')}${admEditorQuando(path,'sempre')}
       </div>
@@ -1805,6 +1914,7 @@ function admCatalogoRegole(){
   return [...ed,...(window._catRaw?.catalogo||[]).filter(a=>!visti.has(a.cod))];
 }
 function admControllaRegole(){
+  admSalvaBozza();
   const box=document.getElementById('adm-regole-check');
   if(!box) return {errori:[],avvisi:[]};
   const e=Regole.valida(_admRules,admCatalogoRegole(),DB);
@@ -1826,6 +1936,7 @@ function admRenderRegole(){
   document.getElementById('adm-body').innerHTML=`${datalist}
     <div id="adm-regole-check"></div>
     <div class="stitle" style="font-size:1.1rem;margin:14px 0 4px">Vincoli (articoli obbligatori)</div>
+    <div class="shint" style="margin-bottom:6px">Le regole senza errori valgono subito nel wizard di questo dispositivo; per tutti, dopo aver esportato rules.json e averlo caricato nel repository.</div>
     <div class="shint" style="margin-bottom:10px">Aggiungono articoli alla distinta quando la configurazione soddisfa la condizione.</div>
     ${_admRules.vincoli.map((_,i)=>admCardRegola('vincoli',i)).join('')||'<div style="color:var(--mut);font-size:.75rem;margin-bottom:8px">Nessun vincolo definito.</div>'}
     <button class="cbtn" onclick="admAddVincolo()">+ Aggiungi vincolo</button>
@@ -1840,7 +1951,6 @@ function admRenderRegole(){
       <ul style="margin:6px 0 0 18px">${Object.entries(Regole.CAMPI).map(([k,d])=>`<li><code>${k}</code>: ${esc(d)}</li>`).join('')}</ul>
     </details>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="cbtn" onclick="admApplicaRegole()">✓ Prova nel wizard</button>
       <button class="cbtn acc" onclick="admExportRules()">⬇ Esporta rules.json</button>
     </div>`;
   document.getElementById('adm-body').scrollTop=sc;
@@ -1874,18 +1984,12 @@ function admAddArticolo(path){
   admRenderRegole();
 }
 
-/** Usa subito le regole in modifica nel wizard (solo su questo dispositivo, fino al prossimo avvio). */
-function admApplicaRegole(){
-  const e=admControllaRegole();
-  if(e.errori.length){alert('Correggi prima gli errori segnalati in alto.');return;}
-  RULES=JSON.parse(JSON.stringify(_admRules));
-  alert('Regole applicate al wizard fino alla chiusura della pagina. Per renderle definitive esporta rules.json e caricalo nel repository.');
-}
 
 // ── EXPORT ─────────────────────────────────────────────────────
 function admExportRules(){
   if(!_admRules){alert('Nessuna regola in editing.');return;}
   if(admControllaRegole().errori.length){alert('Correggi prima gli errori segnalati in alto: l\'esportazione è bloccata.');return;}
+  if(admBloccaSeErrori()) return;
   const out=JSON.parse(JSON.stringify(_admRules));
   const now=new Date();
   const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
@@ -1898,12 +2002,12 @@ function admExportRules(){
   a.href=URL.createObjectURL(blob);
   a.download='rules.json';
   a.click();
-  RULES=JSON.parse(JSON.stringify(_admRules)); // applica in memoria
 }
 
 // ── EXPORT ─────────────────────────────────────────────────────
 function admExportJSON(){
   if(!_admCat){alert('Nessun catalogo in editing.');return;}
+  if(admBloccaSeErrori()) return;
   // Bump versione
   const now=new Date();
   const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
@@ -1912,7 +2016,9 @@ function admExportJSON(){
   parts[parts.length-1]=String((parseInt(parts[parts.length-1]||0)+1));
   _admCat._meta={..._admCat._meta,version:parts.join('.'),updated:dateStr};
 
-  const json=JSON.stringify(_admCat,null,2);
+  // La memoria dei codici cambiati serve solo alla bozza: nel file pubblicato non va.
+  const out=clona(_admCat); if(out._meta) delete out._meta.rinominati;
+  const json=JSON.stringify(out,null,2);
   const blob=new Blob([json],{type:'application/json;charset=utf-8'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -1980,6 +2086,29 @@ function hydrate(cat, rules){
   window._catRaw = cat; // tenuto per l'admin panel
 }
 
+/** Bozza salvata sul dispositivo: si usa solo se è leggibile e diversa dal pubblicato. */
+function leggiBozza(){
+  let b=null;
+  try{b=JSON.parse(localStorage.getItem('cm_bozza')||'null');}catch{}
+  const usabile=b&&Array.isArray(b.catalog?.catalogo)&&b.catalog.motori&&b.rules&&typeof b.rules==='object';
+  let voci=[];
+  if(usabile){try{voci=Modifiche.elencoModifiche(ORIG,b);}catch{voci=[];}}
+  // Uguale al pubblicato (per esempio dopo aver caricato il file esportato): non serve più.
+  if(b&&!voci.length){try{localStorage.removeItem('cm_bozza');}catch{}return null;}
+  return b;
+}
+/** L'app usa il catalogo della bozza; le regole della bozza solo se non hanno errori. */
+function usaBozza(){
+  const regoleOk=!Regole.valida(BOZZA.rules,BOZZA.catalog.catalogo,null).errori.length;
+  hydrate(clona(BOZZA.catalog), clona(regoleOk?BOZZA.rules:ORIG.rules));
+}
+function aggiornaBannerBozza(){
+  const el=document.getElementById('bozza'); if(!el) return;
+  el.innerHTML=BOZZA?`<div class="info g" style="justify-content:space-between;align-items:center;flex-wrap:wrap">
+    <span>Catalogo modificato su questo dispositivo e non ancora pubblicato.</span>
+    <button class="cbtn" onclick="openAdmin('modifiche')">Apri le modifiche</button></div>`:'';
+}
+
 async function initApp(){
   showLoader(T('Caricamento catalogo…','Loading catalogue…'));
   try {
@@ -1990,7 +2119,10 @@ async function initApp(){
     if(!catResp.ok)   throw new Error('catalog.json: ' + catResp.status + ' ' + catResp.statusText);
     if(!rulesResp.ok) throw new Error('rules.json: '   + rulesResp.status + ' ' + rulesResp.statusText);
     const [cat, rules] = await Promise.all([catResp.json(), rulesResp.json()]);
-    hydrate(cat, rules);
+    ORIG = {catalog:clona(cat), rules:clona(rules)};
+    BOZZA = leggiBozza();
+    if(BOZZA) usaBozza(); else hydrate(cat, rules);
+    aggiornaBannerBozza();
     testiFissi();
     const raw = new URLSearchParams(location.search).get('kit');
     if(raw) setTimeout(()=>importKitFromBase64(raw), 400);

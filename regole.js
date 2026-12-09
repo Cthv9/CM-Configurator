@@ -176,7 +176,7 @@
         if (a.se !== undefined) errori.push(`${d}: «se» è del formato vecchio, usa «quando»`);
         if (!a.cod || typeof a.cod !== "string") errori.push(`${d}: manca il codice`);
         else if (!per.has(a.cod)) (obbligatori ? errori : avvisi).push(`${d}: codice ${a.cod} non presente nel catalogo`);
-        else if (per.get(a.cod).attivo === false) avvisi.push(`${d}: ${a.cod} è disattivato nel catalogo`);
+        else if (per.get(a.cod).attivo === false) (obbligatori ? errori : avvisi).push(`${d}: ${a.cod} è disattivato nel catalogo`);
         if (a.qty !== undefined && !(Number.isInteger(a.qty) && a.qty > 0)) errori.push(`${d}: quantità non valida`);
         for (const k of ["cat", "d"]) if (a[k] !== undefined && !testoValido(a[k])) errori.push(`${d}: «${k}» deve essere un testo o {it, en}`);
         controllaQuando(a.quando, d);

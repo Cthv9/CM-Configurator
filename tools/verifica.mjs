@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const Regole = require("../regole.js");
+const Modifiche = require("../modifiche.js");
 const leggi = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const cat = leggi("../catalog.json");
 const rules = leggi("../rules.json");
@@ -12,11 +13,12 @@ const DB = { motori: cat.motori, cavi: cat.cavi, connettori: cat.connettori, haw
 let ko = 0;
 let casiKo = 0;
 
-const { errori, avvisi } = Regole.valida(rules, cat.catalogo, DB);
+// Lo stesso controllo della scheda «Controllo» del pannello admin (catalogo e regole).
+const { errori, avvisi } = Modifiche.valida(cat, rules, Regole);
 errori.forEach((e) => console.log(`✗ ${e}`));
 avvisi.forEach((a) => console.log(`! ${a}`));
 ko += errori.length;
-console.log(`Regole: ${(rules.vincoli ?? []).length} vincoli, ${(rules.suggerimenti ?? []).length} suggerimenti`);
+console.log(`Catalogo: ${cat.catalogo.length} articoli, ${(cat.kit_preset ?? []).length} kit · Regole: ${(rules.vincoli ?? []).length} vincoli, ${(rules.suggerimenti ?? []).length} suggerimenti`);
 
 // Casi di prova: [descrizione, scelte del wizard, obbligatori attesi, suggeriti attesi]
 const casi = [
@@ -76,6 +78,22 @@ console.log(`Casi di prova: ${casi.length + 1 - casiKo}/${casi.length + 1} corre
   }
   ko += n;
   console.log(`Robustezza: 3000 configurazioni casuali, ${n} problemi`);
+}
+
+// Modifiche dell'admin: cambio di codice di ogni articolo, poi annullamento di tutto.
+{
+  const orig = { catalog: cat, rules };
+  const b = { catalog: structuredClone(cat), rules: structuredClone(rules) };
+  let n = 0;
+  if (Modifiche.elencoModifiche(orig, b).length) n++;
+  for (const a of cat.catalogo) Modifiche.cambiaCodice(b.catalog, b.rules, a.cod, `${a.cod}~`);
+  const r = Modifiche.valida(b.catalog, b.rules, Regole);
+  if (r.errori.length) { n++; console.log(`✗ dopo il cambio dei codici: ${r.errori[0]}`); }
+  if (Modifiche.elencoModifiche(orig, b).filter((v) => v.azione === "codice").length !== cat.catalogo.length) n++;
+  for (let voci, giri = 0; (voci = Modifiche.elencoModifiche(orig, b)).length && giri < 1000; giri++) Modifiche.annulla(orig, b, voci[0]);
+  if (JSON.stringify(b.catalog) !== JSON.stringify(cat) || JSON.stringify(b.rules) !== JSON.stringify(rules)) { n++; console.log("✗ annullando tutto non si torna al catalogo pubblicato"); }
+  ko += n;
+  console.log(`Modifiche: cambio di ${cat.catalogo.length} codici e annullamento, ${n} problemi`);
 }
 
 console.log(ko ? `${ko} problemi.` : "Tutto a posto.");

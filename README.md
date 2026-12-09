@@ -28,8 +28,9 @@ Strumento interno per comporre distinte materiali (BOM) per sistemi Cablemaster.
 | `catalog.json` | **Unica fonte di verità** per gli articoli: motori, cavi, connettori, hawse, contenitori, kit preset |
 | `rules.json` | Regole del wizard: vincoli (es. kit obbligatori) e suggerimenti automatici |
 | `xlsx.js` | Scrittura dei file Excel (.xlsx), senza dipendenze |
+| `modifiche.js` | Pannello admin: elenco delle modifiche, annullamento, cambio di codice, controllo del catalogo |
 | `regole.js` | Motore e controlli delle regole (usati dalla pagina e da `tools/verifica.mjs`) |
-| `tools/verifica.mjs` | Controllo di `rules.json` con casi di prova: `node tools/verifica.mjs` |
+| `tools/verifica.mjs` | Controllo di `catalog.json` e `rules.json` (lo stesso della scheda Controllo) con casi di prova: `node tools/verifica.mjs` |
 | `sw.js` | Service worker per cache offline |
 | `manifest.webmanifest` | Configurazione PWA (icone, nome, tema) |
 
@@ -41,8 +42,19 @@ Il modo normale è usare il pannello admin:
 
 1. n/a
 2. Modifica articoli inline (descrizione italiana e inglese), oppure importa un CSV (colonne: `Codice, Descrizione, Categoria`, facoltativa `Descrizione EN`; separatore `;` o `,`). Se un CSV cambia la descrizione italiana senza portare quella inglese, l'app segnala i codici la cui traduzione va rivista.
-3. Clicca **Esporta catalog.json**
-4. Sostituisci il file nel repo e fai push — gli utenti online ricevono i dati aggiornati al prossimo avvio
+3. Controlla la scheda **Modifiche** (cosa è cambiato rispetto ai file pubblicati) e la scheda **Controllo**
+4. Clicca **Esporta catalog.json** (e **Esporta rules.json** dalla scheda Regole, se le hai cambiate)
+5. Sostituisci i file nel repo, incrementa `CACHE_NAME` in `sw.js` e fai push — gli utenti online ricevono i dati aggiornati al prossimo avvio
+
+**Bozza sul dispositivo.** Ogni modifica fatta nel pannello admin si salva subito su questo dispositivo e l'app la usa già (le regole solo se non hanno errori); in alto compare l'avviso «Catalogo modificato su questo dispositivo e non ancora pubblicato». Quando i file pubblicati diventano uguali alla bozza, la bozza sparisce da sola.
+
+**Modifiche.** Elenco di articoli nuovi, modificati o eliminati, cambi di codice, dati del wizard, kit preconfigurati e regole cambiati. Ogni voce ha **↶ Annulla**; **Scarta tutte le modifiche** torna ai file pubblicati.
+
+**Cambio di codice** (pulsante ⇄ accanto al codice nell'editor). Il codice nuovo viene messo ovunque l'articolo è citato: dati del wizard (motori, cavi, connettori, hawse, contenitori), kit preconfigurati, sostituti e regole. Il codice vecchio resta in `codici_precedenti`, così la scheda **Audit kit** riconosce i kit salvati che lo usano e li aggiorna con **Auto-fix** (anche i kit preconfigurati, nella bozza).
+
+**Controllo.** Con errori l'esportazione di `catalog.json` e `rules.json` è bloccata.
+- Errori: codice vuoto o ripetuto, descrizione o categoria mancante, sostituto inesistente o uguale all'articolo, codice precedente uguale a un codice in uso, articolo disattivato usato dal wizard, da un kit preconfigurato o da un vincolo, kit senza righe o con quantità non valide, riferimenti tra motori, cavi e connettori rotti, errori delle regole.
+- Avvisi: codice usato dal wizard o da un kit ma assente dal catalogo articoli, sostituto disattivato, articolo suggerito disattivato.
 
 Per modifiche strutturali (nuovi tipi di connettore, nuove regole wizard) è più comodo editare `catalog.json` e `rules.json` direttamente.
 
@@ -90,7 +102,7 @@ Ogni regola ha una condizione `quando` sulla configurazione e gli articoli, per 
 - Campi: `motore`, `tensione` (es. `24V s/HP`), `avvolgicavo` (codice), `cavo` (id), `amp`, `poli`, `od`, `lun_m`, `gruppo_conn`, `connettore` (variante scelta, assente se saltato), `hawse`, `hawse_incluso` (`true`/`false`), `contenitore`. `amp`, `poli`, `od` e `lun_m` sono numeri; gli altri testi.
 - Ogni articolo: `cod` (obbligatorio), `cat` e `d` (se mancano, dal catalogo), `qty` (predefinita 1), `quando` facoltativo per l'articolo.
 
-Nel pannello admin la scheda **Regole** ha un editor delle condizioni (campo, operatore, valore, con i valori del catalogo proposti), il controllo degli errori (che blocca l'esportazione), «Prova nel wizard» per usarle subito su questo dispositivo ed «Esporta rules.json».
+Nel pannello admin la scheda **Regole** ha un editor delle condizioni (campo, operatore, valore, con i valori del catalogo proposti), il controllo degli errori (che blocca l'esportazione), l'uso immediato su questo dispositivo (le regole senza errori valgono subito nel wizard) ed «Esporta rules.json».
 
 Dopo una modifica: `node tools/verifica.mjs` (serve Node.js ≥ 18).
 
