@@ -1,6 +1,6 @@
 // Cablemaster PWA — Service Worker
 // ⚠ Incrementa CACHE_NAME ad ogni deploy che modifica catalog.json o rules.json
-const CACHE_NAME = 'cablemaster-pwa-v11';
+const CACHE_NAME = 'cablemaster-pwa-v12';
 
 const CORE_ASSETS = [
   './',
@@ -34,6 +34,11 @@ self.addEventListener('activate', (event) => {
       await self.clients.claim();
     })()
   );
+});
+
+// La pagina chiede la versione per mostrare «Rev. N» (N = numero finale di CACHE_NAME).
+self.addEventListener('message', (event) => {
+  if (event.data === 'versione' && event.ports[0]) event.ports[0].postMessage(CACHE_NAME);
 });
 
 self.addEventListener('fetch', (event) => {

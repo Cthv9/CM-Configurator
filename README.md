@@ -128,8 +128,8 @@ Apri `http://localhost:8000/` — serve un server HTTP perché l'app carica `cat
 
 Il progetto gira su GitHub Pages dalla branch `main`. Ogni push aggiorna automaticamente l'app online.
 
-Dopo aver aggiornato `catalog.json`, il service worker distribuisce i dati nuovi a tutti gli utenti online al successivo avvio — senza bisogno di toccare `sw.js` o incrementare la versione cache.
+Dopo aver aggiornato `catalog.json`, il service worker distribuisce i dati nuovi a tutti gli utenti online al successivo avvio (catalogo e regole si scaricano sempre freschi). `CACHE_NAME` in `sw.js` si incrementa comunque a ogni pubblicazione: serve alla pagina e agli altri file, ed è il numero di revisione mostrato in alto. La scheda Pubblica lo fa da sola e la Action lo controlla.
 
 ---
 
-*Sviluppato da DF · IT · Rev. 2 · 2026*
+*Sviluppato da DF.* In alto a destra l'app mostra «Made with ❤️ by DF · Rev. N · anno»: N è il numero finale di `CACHE_NAME` in `sw.js` (lo chiede al service worker che ha servito la pagina), l'anno è quello di `_meta.updated` in `catalog.json`, cioè dell'ultima pubblicazione del catalogo.
