@@ -333,7 +333,7 @@ tbody tr:hover td{background:#F4F2EE}
 <div id="app">
 <header>
   <div class="hb">Configuratore<strong>Cablemaster™</strong></div>
-  <div class="hr"><div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it" onclick="setLang('it')">IT</button><button data-l="en" onclick="setLang('en')">EN</button></div>Made with ❤️ by DF · IT · Rev. 2 Beta · 2026</div>
+  <div class="hr"><div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it" onclick="setLang('it')">IT</button><button data-l="en" onclick="setLang('en')">EN</button></div><span id="nota">Made with ❤️ by DF</span></div>
 </header>
 <div id="home-nav"></div>
 <div id="bozza"></div>
@@ -2227,6 +2227,26 @@ function aggiornaBannerBozza(){
     <button class="cbtn" onclick="openAdmin('modifiche')">Apri le modifiche</button></div>`:'';
 }
 
+/**
+ * Nota in alto: «Made with ❤️ by DF · Rev. N · anno». N è il numero finale di CACHE_NAME in sw.js
+ * (cresce a ogni pubblicazione); l'anno è quello dell'ultima pubblicazione del catalogo.
+ */
+async function aggiornaNota(){
+  const anno=String(window._catRaw?._meta?.updated||'').slice(0,4)||String(new Date().getFullYear());
+  const numero=t=>{const m=/-v(\d+)\b/.exec(t||'');return m?m[1]:null;};
+  // Prima il service worker che ha servito la pagina, poi sw.js dalla rete (per esempio alla prima visita).
+  let rev=null;
+  const sw=navigator.serviceWorker?.controller;
+  if(sw) rev=numero(await new Promise(ok=>{
+    const c=new MessageChannel(); const t=setTimeout(()=>ok(null),1500);
+    c.port1.onmessage=e=>{clearTimeout(t);ok(e.data);};
+    sw.postMessage('versione',[c.port2]);
+  }));
+  if(!rev){try{const r=await fetch('./sw.js',{cache:'no-store'});if(r.ok) rev=numero(await r.text());}catch{}}
+  const el=document.getElementById('nota');
+  if(el) el.textContent=`Made with ❤️ by DF${rev?` · Rev. ${rev}`:''} · ${anno}`;
+}
+
 async function initApp(){
   showLoader(T('Caricamento catalogo…','Loading catalogue…'));
   try {
@@ -2241,6 +2261,7 @@ async function initApp(){
     BOZZA = leggiBozza();
     if(BOZZA) usaBozza(); else hydrate(cat, rules);
     aggiornaBannerBozza();
+    aggiornaNota();
     testiFissi();
     const raw = new URLSearchParams(location.search).get('kit');
     if(raw) setTimeout(()=>importKitFromBase64(raw), 400);
