@@ -1,0 +1,54 @@
+name: Verifica
+
+# Controlla catalogo e regole a ogni pull request (anche quelle aperte dal pannello admin)
+# e a ogni push su main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verifica-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifica:
+    name: Catalogo, regole e versione della cache
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Sintassi degli script
+        run: for f in regole.js modifiche.js github.js xlsx.js sw.js; do node --check "$f"; done
+      - name: Controllo di catalog.json e rules.json
+        run: node tools/verifica.mjs
+      # Se cambiano i file serviti dal sito, CACHE_NAME in sw.js deve cambiare:
+      # altrimenti i dispositivi continuano a usare i file vecchi.
+      - name: Versione della cache
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          cambiati=$(git diff --name-only "origin/$BASE...HEAD" | grep -vE '^(README\.md|LICENSE|\.github/|tools/|sw\.js$)' || true)
+          if [ -n "$cambiati" ] && ! git diff "origin/$BASE...HEAD" -- sw.js | grep -q '^+.*CACHE_NAME'; then
+            echo "::error file=sw.js::Cambiano file del sito ($(echo $cambiati | tr '\n' ' ')) ma CACHE_NAME in sw.js è lo stesso: incrementalo."
+            exit 1
+          fi
+      - name: Riepilogo
+        if: always()
+        run: |
+          {
+            echo "### Verifica"
+            echo '```'
+            node tools/verifica.mjs || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

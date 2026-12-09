@@ -1,41 +1,42 @@
 {
   "_meta": {
-    "version": "2026.1",
-    "note": "Regole di compatibilità wizard. Referenziano id di catalog.json. Non contengono dati articolo."
+    "version": "2026.2",
+    "note": "Regole del wizard. Ogni regola ha una condizione «quando» sulla configurazione (vuota = sempre) e gli articoli, per codice di catalog.json."
   },
-
-  "suggerimenti": [
-    {
-      "condizione": "cavo.lun_m > 20",
-      "messaggio": "Cavo > 20m: consigliata guida rulli per scorrimento ottimale.",
-      "articoli": [
-        { "se": "cavo.amp <= 50", "cod": "4075-50-36", "cat": "Guida rulli ★" },
-        { "se": "cavo.amp > 50",  "cod": "4075-50-60", "cat": "Guida rulli ★" }
-      ]
-    },
-    {
-      "condizione": "motore == 'CM8'",
-      "messaggio": "CM8: disponibile kit low-profile per ridurre altezza di 89mm.",
-      "articoli": [
-        { "cod": "04070", "cat": "Low Profile" }
-      ]
-    },
-    {
-      "condizione": "sempre",
-      "messaggio": "Radiocomando opzionale 12/24V.",
-      "articoli": [
-        { "cod": "04155", "cat": "Radiocomando" }
-      ]
-    }
-  ],
 
   "vincoli": [
     {
       "id": "CM8_5poli_kit",
       "descrizione": "CM8 con cavo 5 poli richiede kit conversione rulli.",
-      "condizione": "motore == 'CM8' && cavo.poli == 5",
-      "obbligatorio": { "cod": "04041", "cat": "Kit obbligatorio",
-                        "d": "Conversione rulli CM-8 per cavo 5 poli" }
+      "quando": { "motore": "CM8", "poli": 5 },
+      "articoli": [
+        { "cod": "04041", "cat": { "it": "Kit obbligatorio", "en": "Required kit" }, "d": { "it": "Conversione rulli CM-8 per cavo 5 poli", "en": "CM-8 roller conversion for 5-pole cable" } }
+      ]
+    }
+  ],
+
+  "suggerimenti": [
+    {
+      "messaggio": { "it": "Cavo > 20m: consigliata guida rulli per scorrimento ottimale.", "en": "Cable > 20m: roller guide recommended for smooth running." },
+      "quando": { "lun_m": { ">": 20 } },
+      "articoli": [
+        { "quando": { "amp": { "<=": 50 } }, "cod": "4075-50-36", "cat": { "it": "Guida rulli ★", "en": "Roller guide ★" } },
+        { "quando": { "amp": { ">": 50 } }, "cod": "4075-50-60", "cat": { "it": "Guida rulli ★", "en": "Roller guide ★" } }
+      ]
+    },
+    {
+      "messaggio": { "it": "CM8: disponibile kit low-profile per ridurre altezza di 89mm.", "en": "CM8: low-profile kit available, 89mm lower." },
+      "quando": { "motore": "CM8" },
+      "articoli": [
+        { "cod": "04070", "cat": "Low Profile" }
+      ]
+    },
+    {
+      "messaggio": { "it": "Radiocomando opzionale 12/24V.", "en": "Optional 12/24V remote control." },
+      "quando": {},
+      "articoli": [
+        { "cod": "04155", "cat": { "it": "Radiocomando", "en": "Remote control" } }
+      ]
     }
   ]
 }
