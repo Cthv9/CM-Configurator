@@ -73,12 +73,17 @@
    * Righe obbligatorie (vincoli) e suggerite (suggerimenti) per un contesto.
    * `catalogo`: articoli {cod, d, cat} per descrizione e categoria mancanti.
    * `giaPresenti`: codici già in distinta, da non suggerire di nuovo.
+   * `lingua`: "it" (predefinita) o "en"; messaggi, categorie e descrizioni possono essere {it, en}
+   * e gli articoli del catalogo avere d_en.
    */
-  function valuta(rules, ctx, catalogo, giaPresenti) {
+  function valuta(rules, ctx, catalogo, giaPresenti, lingua) {
+    const en = lingua === "en";
+    const testo = (o) => (o && typeof o === "object" ? (en ? o.en : o.it) || o.it || o.en || "" : o || "");
     const per = new Map((catalogo || []).map((a) => [a.cod, a]));
     const riga = (a, motivo) => {
       const art = per.get(a.cod);
-      const r = { cat: a.cat || (art && art.cat) || "Accessorio", cod: a.cod, d: a.d || (art && art.d) || a.cod, qty: Number.isInteger(a.qty) && a.qty > 0 ? a.qty : 1 };
+      const dArt = art && ((en && art.d_en) || art.d);
+      const r = { cat: testo(a.cat) || (art && art.cat) || (en ? "Accessory" : "Accessorio"), cod: a.cod, d: testo(a.d) || dArt || a.cod, qty: Number.isInteger(a.qty) && a.qty > 0 ? a.qty : 1 };
       if (motivo) r.motivo = motivo;
       return r;
     };
@@ -101,7 +106,7 @@
       for (const a of articoli(s)) {
         if (visti.has(a.cod)) continue;
         visti.add(a.cod);
-        suggeriti.push(riga(a, s.messaggio || ""));
+        suggeriti.push(riga(a, testo(s.messaggio)));
       }
     }
     return { obbligatori, suggeriti };
@@ -129,6 +134,8 @@
       contenitore: uniq(Object.keys(DB.cont || DB.contenitori || {})),
     };
   }
+
+  const testoValido = (t) => typeof t === "string" || (t && typeof t === "object" && !Array.isArray(t) && Object.keys(t).every((k) => (k === "it" || k === "en") && typeof t[k] === "string") && typeof t.it === "string");
 
   /** Controlli su rules.json: { errori, avvisi }. `catalogo`: tutti gli articoli {cod, attivo}. */
   function valida(rules, catalogo, DB) {
@@ -171,6 +178,7 @@
         else if (!per.has(a.cod)) (obbligatori ? errori : avvisi).push(`${d}: codice ${a.cod} non presente nel catalogo`);
         else if (per.get(a.cod).attivo === false) avvisi.push(`${d}: ${a.cod} è disattivato nel catalogo`);
         if (a.qty !== undefined && !(Number.isInteger(a.qty) && a.qty > 0)) errori.push(`${d}: quantità non valida`);
+        for (const k of ["cat", "d"]) if (a[k] !== undefined && !testoValido(a[k])) errori.push(`${d}: «${k}» deve essere un testo o {it, en}`);
         controllaQuando(a.quando, d);
       });
     };
@@ -182,10 +190,12 @@
         continue;
       }
       lista.forEach((r, i) => {
-        const dove = `${nome} ${i + 1}${r && (r.id || r.messaggio || r.descrizione) ? ` («${r.id || r.messaggio || r.descrizione}»)` : ""}`;
+        const etichetta = r && (r.id || (r.messaggio && (r.messaggio.it ?? r.messaggio)) || r.descrizione);
+        const dove = `${nome} ${i + 1}${typeof etichetta === "string" && etichetta ? ` («${etichetta}»)` : ""}`;
         if (!r || typeof r !== "object") return errori.push(`${dove}: non valido`);
         if (r.condizione !== undefined) errori.push(`${dove}: «condizione» è del formato vecchio, usa «quando»`);
         if (r.obbligatorio !== undefined) errori.push(`${dove}: «obbligatorio» è del formato vecchio, usa «articoli»`);
+        if (r.messaggio !== undefined && !testoValido(r.messaggio)) errori.push(`${dove}: «messaggio» deve essere un testo o {it, en}`);
         if (r.quando === undefined) errori.push(`${dove}: manca «quando» (per «sempre» si usa {})`);
         controllaQuando(r.quando, dove);
         controllaArticoli(r.articoli, dove, chiave === "vincoli");

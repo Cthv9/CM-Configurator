@@ -8,11 +8,15 @@ Strumento interno per comporre distinte materiali (BOM) per sistemi Cablemaster.
 
 ## Come si usa
 
-**Wizard** — guida passo-passo: scegli motore, tensione, cavo, connettori, hawse e contenitore. Alla fine ottieni una BOM editabile che puoi salvare, condividere via link o esportare in CSV.
+**Wizard** — guida passo-passo: scegli motore, tensione, cavo, connettori, hawse e contenitore. Alla fine ottieni una BOM editabile che puoi salvare, condividere via link o esportare in CSV o Excel (.xlsx).
 
 **Kit preconfigurati** — configurazioni standard pronte all'uso. Puoi anche importare kit ricevuti via link.
 
 **Catalogo** — ricerca libera su tutti gli articoli. Aggiunge direttamente alla BOM aperta.
+
+**Lingua** — italiano o inglese, con i pulsanti IT/EN in alto; al primo avvio segue la lingua del browser e poi ricorda la scelta. Cambiando lingua le righe già in distinta restano com'erano (possono essere state modificate a mano); i suggerimenti si aggiornano. Il pannello admin resta in italiano.
+
+**Esportazione** — CSV con separatore `;` (si apre direttamente in Excel con impostazioni italiane) oppure file Excel `.xlsx`, con le intestazioni nella lingua scelta. L'import di kit da CSV riconosce le intestazioni in italiano o in inglese e separatore `;` o `,`.
 
 ---
 
@@ -23,6 +27,7 @@ Strumento interno per comporre distinte materiali (BOM) per sistemi Cablemaster.
 | `index.html` | Tutta l'app — UI, logica, wizard |
 | `catalog.json` | **Unica fonte di verità** per gli articoli: motori, cavi, connettori, hawse, contenitori, kit preset |
 | `rules.json` | Regole del wizard: vincoli (es. kit obbligatori) e suggerimenti automatici |
+| `xlsx.js` | Scrittura dei file Excel (.xlsx), senza dipendenze |
 | `regole.js` | Motore e controlli delle regole (usati dalla pagina e da `tools/verifica.mjs`) |
 | `tools/verifica.mjs` | Controllo di `rules.json` con casi di prova: `node tools/verifica.mjs` |
 | `sw.js` | Service worker per cache offline |
@@ -35,11 +40,15 @@ Strumento interno per comporre distinte materiali (BOM) per sistemi Cablemaster.
 Il modo normale è usare il pannello admin:
 
 1. n/a
-2. Modifica articoli inline, oppure importa un CSV (colonne: `Codice, Descrizione, Categoria`)
+2. Modifica articoli inline (descrizione italiana e inglese), oppure importa un CSV (colonne: `Codice, Descrizione, Categoria`, facoltativa `Descrizione EN`; separatore `;` o `,`). Se un CSV cambia la descrizione italiana senza portare quella inglese, l'app segnala i codici la cui traduzione va rivista.
 3. Clicca **Esporta catalog.json**
 4. Sostituisci il file nel repo e fai push — gli utenti online ricevono i dati aggiornati al prossimo avvio
 
 Per modifiche strutturali (nuovi tipi di connettore, nuove regole wizard) è più comodo editare `catalog.json` e `rules.json` direttamente.
+
+### Testi in inglese
+
+I testi inglesi del catalogo stanno accanto a quelli italiani, nello stesso oggetto, con il suffisso `_en` (`d_en`, `desc_en`, `note_en`, `spec_en`, …); dove manca, l'app mostra l'italiano. In `rules.json` i testi (`messaggio`, `cat`, `d`) possono essere una stringa sola o un oggetto `{ "it": "…", "en": "…" }`.
 
 ---
 

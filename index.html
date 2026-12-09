@@ -29,6 +29,10 @@ header{display:flex;align-items:flex-end;justify-content:space-between;border-bo
 .hb{font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
 .hb strong{display:block;font-family:var(--sans);font-size:1.35rem;font-weight:500;letter-spacing:-.025em;color:var(--txt)}
 .hr{font-family:var(--mono);font-size:.56rem;color:var(--mut);text-align:right;line-height:1.7}
+.lang{display:inline-flex;gap:2px;margin-bottom:6px}
+.lang button{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;padding:4px 9px;border:1px solid var(--brd);background:var(--srf);color:var(--mut);border-radius:3px;cursor:pointer}
+.lang button.on{background:var(--txt);border-color:var(--txt);color:#fff}
+.hr .lang{display:flex;justify-content:flex-end}
 
 /* HOME NAV */
 #home-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:22px 0 0}
@@ -328,7 +332,7 @@ tbody tr:hover td{background:#F4F2EE}
 <div id="app">
 <header>
   <div class="hb">Configuratore<strong>Cablemaster™</strong></div>
-  <div class="hr">Made with ❤️ by DF · IT · Rev. 2 Beta · 2026</div>
+  <div class="hr"><div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it" onclick="setLang('it')">IT</button><button data-l="en" onclick="setLang('en')">EN</button></div>Made with ❤️ by DF · IT · Rev. 2 Beta · 2026</div>
 </header>
 <div id="home-nav"></div>
 <div id="content"></div>
@@ -336,13 +340,13 @@ tbody tr:hover td{background:#F4F2EE}
 
 <div class="overlay" id="save-modal" style="display:none">
   <div class="modal">
-    <div class="modal-title">Salva come Kit</div>
-    <div class="modal-sub">Il kit verrà salvato localmente e sarà condivisibile tramite link o CSV.</div>
-    <div class="field"><label>Nome Kit</label><input id="kit-name-in" placeholder="es. CM8 100A USA AZ S7 25m"></div>
-    <div class="field"><label>Note (cliente, progetto, ecc.)</label><textarea id="kit-notes-in" placeholder="Note opzionali…"></textarea></div>
+    <div class="modal-title" id="sm-title">Salva come Kit</div>
+    <div class="modal-sub" id="sm-sub">Il kit verrà salvato su questo dispositivo e sarà condivisibile tramite link o CSV.</div>
+    <div class="field"><label for="kit-name-in" id="sm-name-l">Nome Kit</label><input id="kit-name-in" placeholder="es. CM8 100A USA AZ S7 25m"></div>
+    <div class="field"><label for="kit-notes-in" id="sm-notes-l">Note (cliente, progetto, ecc.)</label><textarea id="kit-notes-in" placeholder="Note opzionali…"></textarea></div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">Annulla</button>
-      <button class="btn-save" onclick="doSaveKit()">💾 Salva</button>
+      <button class="btn-cancel" id="sm-cancel" onclick="closeModal()">Annulla</button>
+      <button class="btn-save" id="sm-save" onclick="doSaveKit()">💾 Salva</button>
     </div>
   </div>
 </div>
@@ -370,8 +374,8 @@ tbody tr:hover td{background:#F4F2EE}
 </div>
 
 <div class="cart-bar" id="cart-bar">
-  <div class="cart-lbl">Selezione catalogo <span class="cart-n" id="cart-n">0</span></div>
-  <button class="cbtn" style="color:#fff;border-color:rgba(255,255,255,.35);background:transparent" onclick="setMode('cart')">Vedi lista →</button>
+  <div class="cart-lbl"><span id="cart-label">Selezione catalogo</span> <span class="cart-n" id="cart-n">0</span></div>
+  <button class="cbtn" id="cart-go" style="color:#fff;border-color:rgba(255,255,255,.35);background:transparent" onclick="setMode('cart')">Vedi lista →</button>
 </div>
 
 <script src="./regole.js"></script>
@@ -387,11 +391,53 @@ let PRESETS = [];
 let CATALOG_ITEMS = [];
 let RULES = {};
 
+// ═══════════════════════════════════════════════════════════════
+// LINGUA (IT/EN)
+// ═══════════════════════════════════════════════════════════════
+let LANG=(()=>{try{const l=localStorage.getItem('cm_lingua');if(l==='it'||l==='en')return l;}catch{}return (navigator.language||'it').toLowerCase().startsWith('it')?'it':'en';})();
+const T=(it,en)=>LANG==='en'?en:it;
+/** Testo dei dati: stringa, oppure {it,en}; in inglese si usa en se c'è. */
+const TT=o=>o&&typeof o==='object'?(o[LANG]??o.it??''):(o??'');
+/** Campo dei dati con l'eventuale traduzione in campo_en (es. d / d_en). */
+const L=(o,k)=>(LANG==='en'&&o?.[k+'_en'])||o?.[k]||'';
+/** Nomi delle categorie del catalogo (i valori nei dati restano in italiano). */
+const CAT_EN={'Tutto':'All','Motore':'Motor','Cavo':'Cable','Spina':'Plug','Inlet/Presa':'Inlet/Connector','Hawse':'Hawse','Contenitore':'Container','Accessorio':'Accessory','Guida rulli':'Roller guide','Controllo':'Control','Pipe/Tubo':'Pipe/Tube','Avvolgicavo':'Cable reel','Cappuccio':'Cap','Presa':'Connector','Articolo':'Item','Inlet bordo':'Boat inlet','Radiocomando':'Remote control','Kit rulli 5P':'5P roller kit','Impugnatura spina':'Plug handle'};
+const catLabel=c=>LANG==='en'?(CAT_EN[c]||c):c;
+function setLang(l){
+  LANG=l==='en'?'en':'it';
+  try{localStorage.setItem('cm_lingua',LANG);}catch{}
+  testiFissi();
+  // Nella distinta si ridisegna solo la pagina: le righe (anche modificate a mano) restano come sono.
+  if((MODE==='wizard'&&W.s===7)||MODE==='kit-detail'||MODE==='cart'){
+    // I suggerimenti invece si ricalcolano, così passano alla nuova lingua.
+    if(MODE==='wizard') window._SUG=Regole.valuta(RULES, Regole.contesto(DB, W), catalogoTutto(), BOM.map(r=>r.cod), LANG).suggeriti;
+    renderHNav();renderBOM(true);
+  }
+  else render();
+}
+/** Testi della pagina fuori dai render (testata, finestra «Salva come Kit», barra della lista). */
+function testiFissi(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+  const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
+  set('sm-title',T('Salva come Kit','Save as kit'));
+  set('sm-sub',T('Il kit verrà salvato su questo dispositivo e sarà condivisibile tramite link o CSV.','The kit is saved on this device and can be shared by link or CSV.'));
+  set('sm-name-l',T('Nome Kit','Kit name'));
+  set('sm-notes-l',T('Note (cliente, progetto, ecc.)','Notes (customer, project, etc.)'));
+  set('sm-cancel',T('Annulla','Cancel'));
+  set('sm-save',T('💾 Salva','💾 Save'));
+  set('cart-label',T('Selezione catalogo','Catalogue selection'));
+  set('cart-go',T('Vedi lista →','View list →'));
+  const n=document.getElementById('kit-name-in');if(n)n.placeholder=T('es. CM8 100A USA AZ S7 25m','e.g. CM8 100A USA AZ S7 25m');
+  const t=document.getElementById('kit-notes-in');if(t)t.placeholder=T('Note opzionali…','Optional notes…');
+}
+
 
 // ═══════════════════════════════════════════════════════════════
 // STATO
 // ═══════════════════════════════════════════════════════════════
 const STEPS=['Motore','Tensione','Cavo','Lunghezza','Connettore','Hawse','Contenitore','Riepilogo'];
+const STEPS_EN=['Motor','Voltage','Cable','Length','Connector','Hawse','Container','Summary'];
 // step 4 = connettore (spina+presa insieme), step 5 = hawse (opt), step 6 = cont (opt)
 const OPT_STEPS=[4,5,6];
 
@@ -422,19 +468,19 @@ function renderHNav(){
   const uk=getUserKits(),cc=Object.keys(CART).length;
   document.getElementById('home-nav').innerHTML=`
     <div class="hn ${MODE==='wizard'?'active':''}" onclick="setMode('wizard')">
-      <div class="hn-icon">🔧</div><div class="hn-title">Componi configurazione</div>
-      <div class="hn-sub">Wizard guidato. Salva la BOM come kit al termine.</div>
+      <div class="hn-icon">🔧</div><div class="hn-title">${T('Componi configurazione','Build a configuration')}</div>
+      <div class="hn-sub">${T('Wizard guidato. Salva la BOM come kit al termine.','Guided wizard. Save the BOM as a kit at the end.')}</div>
       <span class="badge bl">Wizard</span>
     </div>
     <div class="hn ${MODE==='kits'||MODE==='kit-detail'?'active':''}" onclick="setMode('kits')">
-      <div class="hn-icon">📦</div><div class="hn-title">Kit preconfigurati</div>
-      <div class="hn-sub">Scegli un kit standard o usa i tuoi kit salvati.</div>
-      ${uk.length?`<span class="badge gn">${uk.length} kit salvat${uk.length===1?'o':'i'}</span>`:`<span class="badge bl">${PRESETS.length} preset</span>`}
+      <div class="hn-icon">📦</div><div class="hn-title">${T('Kit preconfigurati','Preset kits')}</div>
+      <div class="hn-sub">${T('Scegli un kit standard o usa i tuoi kit salvati.','Pick a standard kit or use your saved kits.')}</div>
+      ${uk.length?`<span class="badge gn">${uk.length} ${uk.length===1?T('kit salvato','saved kit'):T('kit salvati','saved kits')}</span>`:`<span class="badge bl">${PRESETS.length} preset</span>`}
     </div>
     <div class="hn ${MODE==='catalog'||MODE==='cart'?'active':''}" onclick="setMode('catalog')">
-      <div class="hn-icon">🗂</div><div class="hn-title">Catalogo articoli</div>
-      <div class="hn-sub">Ricerca libera su tutto il catalogo in stock.</div>
-      ${cc?`<span class="badge gn">${cc} selezionat${cc===1?'o':'i'}</span>`:`<span class="badge bl">Ricerca libera</span>`}
+      <div class="hn-icon">🗂</div><div class="hn-title">${T('Catalogo articoli','Item catalogue')}</div>
+      <div class="hn-sub">${T('Ricerca libera su tutto il catalogo in stock.','Free search across the whole catalogue in stock.')}</div>
+      ${cc?`<span class="badge gn">${cc} ${cc===1?T('selezionato','selected'):T('selezionati','selected')}</span>`:`<span class="badge bl">${T('Ricerca libera','Free search')}</span>`}
     </div>`;
 }
 
@@ -444,7 +490,7 @@ function setMode(m){
   render();
 }
 
-function rHome(){document.getElementById('content').innerHTML=`<div style="padding:36px 0 0;text-align:center;color:var(--mut);font-size:.8rem;line-height:1.7">Seleziona una modalità per iniziare. Ricorda è una beta, controlla i dati ottenuti.</div>`;}
+function rHome(){document.getElementById('content').innerHTML=`<div style="padding:36px 0 0;text-align:center;color:var(--mut);font-size:.8rem;line-height:1.7">${T('Seleziona una modalità per iniziare. Ricorda è una beta, controlla i dati ottenuti.','Choose a mode to start. This is a beta: always check the results.')}</div>`;}
 
 // ═══════════════════════════════════════════════════════════════
 // WIZARD
@@ -456,7 +502,8 @@ function rWizard(){
       const isOpt=OPT_STEPS.includes(i);
       let c='sn'+(isOpt?' opt':'');
       if(i===W.s)c+=' cur';else if(i<W.s)c+=' past';else c+=' lock';
-      const label=isOpt?`${i+1}. ${n} <span style="font-size:.48rem;opacity:.7">(opt)</span>`:`${i+1}. ${n}`;
+      const nome=LANG==='en'?STEPS_EN[i]:n;
+      const label=isOpt?`${i+1}. ${nome} <span style="font-size:.48rem;opacity:.7">(opt)</span>`:`${i+1}. ${nome}`;
       return`<button class="${c}"${i<W.s?` onclick="wGo(${i})"`:' disabled'}>${label}</button>`;
     }).join('')}</div>
     <div id="wb">${(W.s===7)?"":fns[W.s]()}</div>`;
@@ -476,9 +523,9 @@ const wN=()=>{W.s++;rWizard();};
 const wB=()=>wGo(W.s-1);
 const wNav=(key,opt)=>`
   <div class="nav">
-    ${W.s>0?`<button class="btn-b" onclick="wB()">← Indietro</button>`:'<span></span>'}
+    ${W.s>0?`<button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button>`:'<span></span>'}
     <button class="btn-n" onclick="wN()" ${(!W[key]&&!opt)?'disabled':''}>
-      ${opt&&!W[key]?'Salta →':'Avanti →'}
+      ${opt&&!W[key]?T('Salta →','Skip →'):T('Avanti →','Next →')}
     </button>
   </div>`;
 
@@ -547,25 +594,25 @@ function queryContenitori(motoreId){
 const catalogoTutto=()=>window._catRaw?.catalogo||CATALOG_ITEMS;
 
 function wS0(){return`
-  <div class="stitle">Seleziona il motore</div>
-  <div class="shint">Il modello determina il diametro massimo del cavo e gli accessori compatibili.</div>
+  <div class="stitle">${T('Seleziona il motore','Select the motor')}</div>
+  <div class="shint">${T('Il modello determina il diametro massimo del cavo e gli accessori compatibili.','The model sets the maximum cable diameter and the compatible accessories.')}</div>
   <div class="cards">${Object.values(DB.motori).map(m=>`
     <div class="card ${W.motore===m.label?'sel':''}" data-k="motore" data-v="${m.label}">
       <div class="ck">${W.motore===m.label?'✓':''}</div>
-      <div class="cc">${m.label}</div><div class="cn">${m.desc}</div>
-      <div class="cd">${m.sub}</div>
-      ${m.note?`<span class="tag g">ℹ ${m.note}</span>`:''}
+      <div class="cc">${m.label}</div><div class="cn">${esc(L(m,'desc'))}</div>
+      <div class="cd">${esc(L(m,'sub'))}</div>
+      ${m.note?`<span class="tag g">ℹ ${esc(L(m,'note'))}</span>`:''}
     </div>`).join('')}</div>
-  <div class="nav"><span></span><button class="btn-n" onclick="wN()" ${!W.motore?'disabled':''}>Avanti →</button></div>`;}
+  <div class="nav"><span></span><button class="btn-n" onclick="wN()" ${!W.motore?'disabled':''}>${T('Avanti →','Next →')}</button></div>`;}
 
 function wS1(){
   const m=DB.motori[W.motore];return`
-  <div class="stitle">Tensione di alimentazione</div>
-  <div class="shint">Definisce il codice avvolgicavo da ordinare.</div>
+  <div class="stitle">${T('Tensione di alimentazione','Supply voltage')}</div>
+  <div class="shint">${T('Definisce il codice avvolgicavo da ordinare.','Sets the cable reel code to order.')}</div>
   <div class="cards">${Object.entries(m.t).map(([l,c])=>`
     <div class="card ${W.ten===l?'sel':''}" data-k="ten" data-v="${l}">
       <div class="ck">${W.ten===l?'✓':''}</div>
-      <div class="cc">${c}</div><div class="cn">${l}</div><div class="cd">${m.desc}</div>
+      <div class="cc">${c}</div><div class="cn">${l}</div><div class="cd">${esc(L(m,'desc'))}</div>
     </div>`).join('')}</div>
   ${wNav('ten')}`;}
 
@@ -574,8 +621,8 @@ function wS2(){
   // Query dinamica: tutti i cavi con OD <= od_max del motore
   const cavi=queryCavi(W.motore);
   return`
-  <div class="stitle">Tipo di cavo</div>
-  <div class="shint">Cavi compatibili con <strong>${m.label}</strong> · OD max ${m.od_max}mm.</div>
+  <div class="stitle">${T('Tipo di cavo','Cable type')}</div>
+  <div class="shint">${T('Cavi compatibili con','Cables compatible with')} <strong>${m.label}</strong> · OD max ${m.od_max}mm.</div>
   <div class="cards w2">${cavi.map(({id,c})=>{
     const at=c.attrs||{};
     const od=at.od||c.od, amp=at.amp||c.amp, poli=at.poli||c.poli;
@@ -583,43 +630,44 @@ function wS2(){
     return`
     <div class="card ${W.cavo===id?'sel':''}" data-k="cavo" data-v="${id}">
       <div class="ck">${W.cavo===id?'✓':''}</div>
-      <div class="cc">${c.p||id}</div><div class="cn">${c.d}</div>
-      <div class="cd">${c.spec||''}<br>OD ${od}mm · ${poli} cond. · ${amp}A</div>
+      <div class="cc">${c.p||id}</div><div class="cn">${esc(L(c,'d'))}</div>
+      <div class="cd">${esc(L(c,'spec'))}<br>OD ${od}mm · ${poli} ${T('cond.','cond.')} · ${amp}A</div>
       ${mktag(mkt)}
-      ${c.note?`<div style="margin-top:5px"><span class="tag g">⚠ ${c.note}</span></div>`:''}
+      ${c.note?`<div style="margin-top:5px"><span class="tag g">⚠ ${esc(L(c,'note'))}</span></div>`:''}
     </div>`}).join('')}</div>
   ${wNav('cavo')}`;}
 
 function wS3(){
   const c=DB.cavi[W.cavo];const sel=W.lun;return`
-  <div class="stitle">Lunghezza cavo</div>
-  <div class="shint">Disponibili dal listino per <strong>${c.d}</strong>.</div>
+  <div class="stitle">${T('Lunghezza cavo','Cable length')}</div>
+  <div class="shint">${T('Disponibili dal listino per','Available from the price list for')} <strong>${esc(L(c,'d'))}</strong>.</div>
   <div class="lbox">
-    <div class="llabel">Seleziona lunghezza</div>
+    <div class="llabel">${T('Seleziona lunghezza','Select length')}</div>
     <div class="lbtns">${c.lun.map(l=>{
       const s=sel&&sel.c===l.c&&sel.m===l.m;
-      return`<button class="lb ${s?'sel':''}" data-k="lun" data-v='${JSON.stringify(l)}'>${l.m}m${l.n?` <small style="opacity:.6">(${l.n})</small>`:''}</button>`;
+      return`<button class="lb ${s?'sel':''}" data-k="lun" data-v='${JSON.stringify(l).replace(/'/g,'&#39;')}'>${l.m}m${l.n?` <small style="opacity:.6">(${esc(L(l,'n'))})</small>`:''}</button>`;
     }).join('')}</div>
-    ${sel?`<div style="margin-top:10px;font-size:.76rem;color:var(--mut)">Codice: <strong style="color:var(--acc);font-family:var(--mono)">${sel.c}</strong> · ${sel.m}m</div>`:''}
+    ${sel?`<div style="margin-top:10px;font-size:.76rem;color:var(--mut)">${T('Codice','Code')}: <strong style="color:var(--acc);font-family:var(--mono)">${sel.c}</strong> · ${sel.m}m</div>`:''}
   </div>
-  ${c.note?`<div class="info g">⚠ ${c.note}</div>`:''}
+  ${c.note?`<div class="info g">⚠ ${esc(L(c,'note'))}</div>`:''}
   ${wNav('lun')}`;}
 
 function wS4(){
   // Query dinamica: gruppo connettore dal campo attrs.gruppo_conn del cavo
   const gc=getGruppoConn(W.cavo);
+  const opz=`<span class="opt-badge">${T('Opzionale','Optional')}</span>`;
   if(!gc||!gc.conn){
-    return`<div class="stitle">Connettori <span class="opt-badge">Opzionale</span></div>
-    <div class="shint">Nessun connettore standard trovato per questo cavo. Aggiungilo manualmente nel riepilogo.</div>
-    <div class="nav"><button class="btn-b" onclick="wB()">← Indietro</button><button class="btn-n" onclick="wN()">Salta →</button></div>`;
+    return`<div class="stitle">${T('Connettori','Connectors')} ${opz}</div>
+    <div class="shint">${T('Nessun connettore standard trovato per questo cavo. Aggiungilo manualmente nel riepilogo.','No standard connector found for this cable. Add it manually in the summary.')}</div>
+    <div class="nav"><button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button><button class="btn-n" onclick="wN()">${T('Salta →','Skip →')}</button></div>`;
   }
   const conn=gc.conn;
   // Costruisce varianti dinamicamente da tutti i campi alt_sp* presenti nel connettore
-  const varianti=[{key:'main',label:conn.nome+' (standard)',sp:conn.spina,pv:conn.presa_v,pf:conn.presa_f}];
+  const varianti=[{key:'main',label:`${L(conn,'nome')} (${T('standard','standard')})`,sp:conn.spina,pv:conn.presa_v,pf:conn.presa_f}];
   ['alt_sp','alt_sp2','alt_sp3'].forEach((k,i)=>{
     if(conn[k]) varianti.push({
       key:'alt'+(i===0?'':i+1),
-      label:conn[k].d,
+      label:L(conn[k],'d'),
       sp:conn[k],
       pv:conn[k].presa_v||conn.presa_v,
       pf:conn[k].presa_f||conn.presa_f
@@ -627,29 +675,29 @@ function wS4(){
   });
 
   return`
-  <div class="stitle">Connettori <span class="opt-badge">Opzionale</span></div>
-  <div class="shint">Spina (maschio · banchina) e presa (femmina · bordo) dello stesso standard. Puoi saltare.</div>
+  <div class="stitle">${T('Connettori','Connectors')} ${opz}</div>
+  <div class="shint">${T('Spina (maschio · banchina) e presa (femmina · bordo) dello stesso standard. Puoi saltare.','Plug (male · shore side) and connector (female · boat side) of the same standard. You can skip.')}</div>
   <div class="cards w2">${varianti.map(v=>{
     const isSel=W.conn===v.key;
     return`<div class="card ${isSel?'sel':''}" data-k="conn" data-v="${v.key}">
       <div class="ck">${isSel?'✓':''}</div>
-      <div class="cn" style="font-size:.82rem">${v.label}</div>
+      <div class="cn" style="font-size:.82rem">${esc(v.label)}</div>
       <div class="cd" style="margin-top:5px">
         <span style="color:var(--acc);font-family:var(--mono)">${v.sp.cod}</span>
-        <span style="color:var(--mut)"> · ${v.sp.marca||''}</span><br>
-        <span style="font-size:.7rem;color:var(--mut)">↕ Presa bordo: </span>
+        <span style="color:var(--mut)"> · ${esc(v.sp.marca||'')}</span><br>
+        <span style="font-size:.7rem;color:var(--mut)">↕ ${T('Presa bordo','Boat connector')}: </span>
         <span style="color:var(--acc);font-family:var(--mono);font-size:.72rem">${v.pv?v.pv.cod:'—'}</span>
-        ${v.sp.cap?`<br><span style="font-size:.68rem;color:var(--mut)">+ cappuccio: ${v.sp.cap}</span>`:''}
+        ${v.sp.cap?`<br><span style="font-size:.68rem;color:var(--mut)">+ ${T('cappuccio','cap')}: ${v.sp.cap}</span>`:''}
       </div>
-      ${conn.note?`<span class="tag g">${conn.note}</span>`:''}
+      ${conn.note?`<span class="tag g">${esc(L(conn,'note'))}</span>`:''}
     </div>`;}).join('')}
     <div class="card-skip" onclick="W.conn=null;W.conn_variant='main';wN()">
-      ↷ Salta — aggiungerò connettori manualmente
+      ↷ ${T('Salta — aggiungerò connettori manualmente','Skip — I will add connectors manually')}
     </div>
   </div>
   <div class="nav">
-    <button class="btn-b" onclick="wB()">← Indietro</button>
-    <button class="btn-n" onclick="wN()">${!W.conn?'Salta →':'Avanti →'}</button>
+    <button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button>
+    <button class="btn-n" onclick="wN()">${!W.conn?T('Salta →','Skip →'):T('Avanti →','Next →')}</button>
   </div>`;}
 
 function wS5(){
@@ -662,40 +710,40 @@ function wS5(){
     W.hawse=null; // non aggiungere riga BOM separata
     return`
     <div class="stitle">Hawse Pipe</div>
-    <div class="shint">L'hawse pipe è già incluso nell'avvolgicavo selezionato — nessuna riga separata in distinta.</div>
+    <div class="shint">${T("L'hawse pipe è già incluso nell'avvolgicavo selezionato — nessuna riga separata in distinta.",'The hawse pipe is already included with the selected cable reel — no separate BOM row.')}</div>
     <div class="cards w2">
       <div class="card sel" style="pointer-events:none;opacity:.9">
         <div class="ck">✓</div>
         <div class="cc">${hi?hi.c:hawseInclusoId}</div>
-        <div class="cn">${hi?hi.d:'Hawse Pipe'}</div>
-        ${hi&&hi.note?`<span class="tag g">${hi.note}</span>`:''}
-        <span class="tag g">✓ Incluso nell'avvolgicavo</span>
+        <div class="cn">${hi?esc(L(hi,'d')):'Hawse Pipe'}</div>
+        ${hi&&hi.note?`<span class="tag g">${esc(L(hi,'note'))}</span>`:''}
+        <span class="tag g">✓ ${T("Incluso nell'avvolgicavo",'Included with the cable reel')}</span>
       </div>
     </div>
     <div class="nav">
-      <button class="btn-b" onclick="wB()">← Indietro</button>
-      <button class="btn-n" onclick="wN()">Avanti →</button>
+      <button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button>
+      <button class="btn-n" onclick="wN()">${T('Avanti →','Next →')}</button>
     </div>`;}
   // Selezione normale (avvolgicavo senza HP incluso)
   const list=queryHawse(W.motore, W.cavo);
   return`
-  <div class="stitle">Hawse Pipe <span class="opt-badge">Opzionale</span></div>
-  <div class="shint">Alloggiamento stagno che protegge la spina a cavo retratto. OD cavo: <strong>${cavoOd}mm</strong>.</div>
+  <div class="stitle">Hawse Pipe <span class="opt-badge">${T('Opzionale','Optional')}</span></div>
+  <div class="shint">${T('Alloggiamento stagno che protegge la spina a cavo retratto. OD cavo:','Watertight housing that protects the plug when the cable is retracted. Cable OD:')} <strong>${cavoOd}mm</strong>.</div>
   <div class="cards w2">${list.map(({id,h})=>{
     const odmax=h.attrs?h.attrs.od_max:h.od;
     const fit=cavoOd<=odmax;
     return`<div class="card ${!fit?'dim':''} ${W.hawse===id?'sel':''}" data-k="hawse" data-v="${id}">
       <div class="ck">${W.hawse===id?'✓':''}</div>
-      <div class="cc">${h.c}</div><div class="cn">${h.d}</div>
-      <div class="cd">OD max: <strong>${odmax}mm</strong> · cavo: ${cavoOd}mm</div>
-      ${!fit?'<span class="tag r">⚠ OD superiore al limite</span>':''}
-      ${h.note?`<span class="tag g">${h.note}</span>`:''}
+      <div class="cc">${h.c}</div><div class="cn">${esc(L(h,'d'))}</div>
+      <div class="cd">OD max: <strong>${odmax}mm</strong> · ${T('cavo','cable')}: ${cavoOd}mm</div>
+      ${!fit?`<span class="tag r">⚠ ${T('OD superiore al limite','OD above the limit')}</span>`:''}
+      ${h.note?`<span class="tag g">${esc(L(h,'note'))}</span>`:''}
     </div>`;}).join('')}
-    <div class="card-skip" onclick="W.hawse=null;wN()">↷ Salta</div>
+    <div class="card-skip" onclick="W.hawse=null;wN()">↷ ${T('Salta','Skip')}</div>
   </div>
   <div class="nav">
-    <button class="btn-b" onclick="wB()">← Indietro</button>
-    <button class="btn-n" onclick="wN()">${!W.hawse?'Salta →':'Avanti →'}</button>
+    <button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button>
+    <button class="btn-n" onclick="wN()">${!W.hawse?T('Salta →','Skip →'):T('Avanti →','Next →')}</button>
   </div>`;}
 
 function wS6(){
@@ -703,20 +751,20 @@ function wS6(){
   // Query dinamica: contenitori compatibili col motore
   const list=queryContenitori(W.motore);
   return`
-  <div class="stitle">Contenitore <span class="opt-badge">Opzionale</span></div>
-  <div class="shint">Contenitore di stoccaggio compatibile con <strong>${m.label}</strong>.</div>
+  <div class="stitle">${T('Contenitore','Container')} <span class="opt-badge">${T('Opzionale','Optional')}</span></div>
+  <div class="shint">${T('Contenitore di stoccaggio compatibile con','Storage container compatible with')} <strong>${m.label}</strong>.</div>
   <div class="cards">${list.map(({id,ct})=>`
     <div class="card ${W.cont===id?'sel':''}" data-k="cont" data-v="${id}">
       <div class="ck">${W.cont===id?'✓':''}</div>
-      <div class="cc">${ct.c}</div><div class="cn">${ct.d}</div>
-      <div class="cd">${ct.dim}</div>
-      ${ct.note?`<span class="tag g">${ct.note}</span>`:''}
+      <div class="cc">${ct.c}</div><div class="cn">${esc(L(ct,'d'))}</div>
+      <div class="cd">${esc(L(ct,'dim'))}</div>
+      ${ct.note?`<span class="tag g">${esc(L(ct,'note'))}</span>`:''}
     </div>`).join('')}
-    <div class="card-skip" onclick="W.cont=null;wN()">↷ Salta</div>
+    <div class="card-skip" onclick="W.cont=null;wN()">↷ ${T('Salta','Skip')}</div>
   </div>
   <div class="nav">
-    <button class="btn-b" onclick="wB()">← Indietro</button>
-    <button class="btn-n" onclick="wN()">${!W.cont?'Salta →':'Riepilogo →'}</button>
+    <button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button>
+    <button class="btn-n" onclick="wN()">${!W.cont?T('Salta →','Skip →'):T('Riepilogo →','Summary →')}</button>
   </div>`;}
 
 function wSummary(embed){
@@ -745,20 +793,20 @@ function wSummary(embed){
 
   BOM=[];
   // Avvolgicavo: aggiunge nota se HP è già incluso nell'unità
-  const avvNote=hawseInclusoId?' (c/HP incluso)':'';
-  BOM.push({cat:'Avvolgicavo',cod:ten[W.ten],d:`${m.desc} · ${W.ten}${avvNote}`,qty:1});
-  if(W.lun) BOM.push({cat:'Cavo',cod:W.lun.c,d:`${c.d} · ${W.lun.m}m${W.lun.n?' ('+W.lun.n+')':''}`,qty:1});
+  const avvNote=hawseInclusoId?T(' (c/HP incluso)',' (incl. HP)'):'';
+  BOM.push({cat:T('Avvolgicavo','Cable reel'),cod:ten[W.ten],d:`${L(m,'desc')} · ${W.ten}${avvNote}`,qty:1});
+  if(W.lun) BOM.push({cat:T('Cavo','Cable'),cod:W.lun.c,d:`${L(c,'d')} · ${W.lun.m}m${W.lun.n?' ('+L(W.lun,'n')+')':''}`,qty:1});
   if(connV&&connV.sp){
-    BOM.push({cat:'Spina (banchina)',cod:connV.sp.cod,d:connV.sp.d,qty:1});
-    if(connV.sp.cap) BOM.push({cat:'Cappuccio spina',cod:connV.sp.cap,d:'Cappuccio protezione spina',qty:1});
-    if(connV.pv) BOM.push({cat:'Presa (bordo)',cod:connV.pv.cod,d:connV.pv.d,qty:1});
+    BOM.push({cat:T('Spina (banchina)','Plug (shore)'),cod:connV.sp.cod,d:L(connV.sp,'d'),qty:1});
+    if(connV.sp.cap) BOM.push({cat:T('Cappuccio spina','Plug cap'),cod:connV.sp.cap,d:T('Cappuccio protezione spina','Plug protection cap'),qty:1});
+    if(connV.pv) BOM.push({cat:T('Presa (bordo)','Connector (boat)'),cod:connV.pv.cod,d:L(connV.pv,'d'),qty:1});
   }
   // Hawse Pipe come riga separata solo se non già incluso nell'avvolgicavo
-  if(h&&!hawseInclusoId) BOM.push({cat:'Hawse Pipe',cod:h.c,d:h.d,qty:1});
-  if(ct) BOM.push({cat:'Contenitore',cod:ct.c,d:`${ct.d} · ${ct.dim}`,qty:1});
+  if(h&&!hawseInclusoId) BOM.push({cat:'Hawse Pipe',cod:h.c,d:L(h,'d'),qty:1});
+  if(ct) BOM.push({cat:T('Contenitore','Container'),cod:ct.c,d:`${L(ct,'d')} · ${L(ct,'dim')}`,qty:1});
 
   // Regole di rules.json: vincoli (righe obbligatorie) e suggerimenti, con la condizione «quando»
-  const esitoRegole=Regole.valuta(RULES, Regole.contesto(DB, W), catalogoTutto(), BOM.map(r=>r.cod));
+  const esitoRegole=Regole.valuta(RULES, Regole.contesto(DB, W), catalogoTutto(), BOM.map(r=>r.cod), LANG);
   esitoRegole.obbligatori.forEach(r=>BOM.push({cat:r.cat,cod:r.cod,d:r.d,qty:r.qty}));
   const sug=esitoRegole.suggeriti;
 
@@ -776,80 +824,82 @@ function renderBOM(isKitView){
 
   const rows=BOM.map((row,i)=>`
     <tr>
-      <td><input class="edit-cat" value="${esc(row.cat)}" oninput="BOM[${i}].cat=this.value"></td>
-      <td><input class="edit-cell" value="${esc(row.cod)}" oninput="BOM[${i}].cod=this.value"></td>
-      <td><input class="edit-desc" value="${esc(row.d)}" oninput="BOM[${i}].d=this.value"></td>
-      <td><input class="qty-input" type="number" min="1" value="${row.qty||1}" oninput="BOM[${i}].qty=Math.max(1,parseInt(this.value)||1)"></td>
-      <td><button class="rm-btn" onclick="bomRemove(${i})">✕</button></td>
+      <td><input class="edit-cat" value="${esc(row.cat)}" aria-label="${T('Categoria','Category')}" oninput="BOM[${i}].cat=this.value"></td>
+      <td><input class="edit-cell" value="${esc(row.cod)}" aria-label="${T('Codice','Code')}" oninput="BOM[${i}].cod=this.value"></td>
+      <td><input class="edit-desc" value="${esc(row.d)}" aria-label="${T('Descrizione','Description')}" oninput="BOM[${i}].d=this.value"></td>
+      <td><input class="qty-input" type="number" min="1" value="${row.qty||1}" aria-label="${T('Quantità','Quantity')}" oninput="BOM[${i}].qty=Math.max(1,parseInt(this.value)||1)"></td>
+      <td><button class="rm-btn" onclick="bomRemove(${i})" aria-label="${T('Togli riga','Remove row')}">✕</button></td>
     </tr>`).join('');
 
-  const sugRows=sug.map(p=>`
+  const sugRows=sug.map((p,i)=>`
     <tr style="opacity:.58">
-      <td><span class="pcat" style="color:var(--gld)">${p.cat}</span></td>
-      <td><span class="pcode" style="color:var(--gld)">${p.cod}</span></td>
-      <td>${p.d}${p.motivo?`<br><small style="color:var(--gld)">${esc(p.motivo)}</small>`:''}</td>
+      <td><span class="pcat" style="color:var(--gld)">${esc(p.cat)}</span></td>
+      <td><span class="pcode" style="color:var(--gld)">${esc(p.cod)}</span></td>
+      <td>${esc(p.d)}${p.motivo?`<br><small style="color:var(--gld)">${esc(p.motivo)}</small>`:''}</td>
       <td>${p.qty>1?p.qty:'—'}</td>
-      <td><button class="add-btn" onclick="bomAddSug(${JSON.stringify(p).replace(/"/g,'&quot;')})">+ aggiungi</button></td>
+      <td><button class="add-btn" onclick="bomAddSug(${i})">+ ${T('aggiungi','add')}</button></td>
     </tr>`).join('');
 
+  const cats=LANG==='en'?['Cable reel','Cable','Plug (shore)','Connector (boat)','Hawse Pipe','Container','Accessory','Roller guide','Control']:['Avvolgicavo','Cavo','Spina (banchina)','Presa (bordo)','Hawse Pipe','Contenitore','Accessorio','Guida rulli','Controllo'];
   const addForm=`
     <div class="add-row ${SHOW_ADD_ROW?'show':''}" id="add-row-box">
-      <div class="add-row-title">Aggiungi riga manuale</div>
+      <div class="add-row-title">${T('Aggiungi riga manuale','Add a manual row')}</div>
       <div class="add-row-grid">
-        <input id="ar-cat" placeholder="Categoria" list="cat-list">
-        <datalist id="cat-list"><option>Avvolgicavo</option><option>Cavo</option><option>Spina (banchina)</option><option>Presa (bordo)</option><option>Hawse Pipe</option><option>Contenitore</option><option>Accessorio</option><option>Guida rulli</option><option>Controllo</option></datalist>
-        <input id="ar-cod" placeholder="Codice" style="font-family:var(--mono)">
-        <input id="ar-d" placeholder="Descrizione">
-        <button class="btn-add-confirm" onclick="bomAddManual()">+ Aggiungi</button>
+        <input id="ar-cat" placeholder="${T('Categoria','Category')}" list="cat-list">
+        <datalist id="cat-list">${cats.map(c=>`<option>${c}</option>`).join('')}</datalist>
+        <input id="ar-cod" placeholder="${T('Codice','Code')}" style="font-family:var(--mono)">
+        <input id="ar-d" placeholder="${T('Descrizione','Description')}">
+        <button class="btn-add-confirm" onclick="bomAddManual()">+ ${T('Aggiungi','Add')}</button>
       </div>
       <div style="margin-top:8px;display:flex;gap:8px">
         <input id="ar-qty" type="number" min="1" value="1" style="width:60px;padding:7px;font-family:var(--mono);font-size:.76rem;border:1.5px solid var(--brd);border-radius:var(--r);background:var(--srf);outline:none">
-        <span style="font-size:.74rem;color:var(--mut);line-height:36px">quantità</span>
+        <span style="font-size:.74rem;color:var(--mut);line-height:36px">${T('quantità','quantity')}</span>
       </div>
     </div>`;
 
   document.getElementById('content').innerHTML=`
     <div class="stitle">BOM — ${esc(label)}</div>
-    <div class="shint">Tutte le righe sono modificabili. Clicca su un campo per editarlo. Aggiungi o rimuovi righe liberamente.</div>
+    <div class="shint">${T('Tutte le righe sono modificabili. Clicca su un campo per editarlo. Aggiungi o rimuovi righe liberamente.','Every row can be edited: click a field to change it. Add or remove rows freely.')}</div>
     ${addForm}
     <div class="bom-actions">
-      <span class="bom-actions-label">Righe:</span>
-      <button class="bom-add-btn" onclick="toggleAddRow()">+ Aggiungi riga</button>
-      <button class="bom-add-btn" onclick="bomFromCatalog()">+ Dal catalogo</button>
+      <span class="bom-actions-label">${T('Righe','Rows')}:</span>
+      <button class="bom-add-btn" onclick="toggleAddRow()">+ ${T('Aggiungi riga','Add row')}</button>
+      <button class="bom-add-btn" onclick="bomFromCatalog()">+ ${T('Dal catalogo','From catalogue')}</button>
     </div>
     <div class="bom-wrap">
       <table>
-        <thead><tr><th>Cat.</th><th>Codice</th><th>Descrizione</th><th>Qtà</th><th></th></tr></thead>
+        <thead><tr><th>${T('Cat.','Cat.')}</th><th>${T('Codice','Code')}</th><th>${T('Descrizione','Description')}</th><th>${T('Qtà','Qty')}</th><th></th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
     ${sug.length?`
-    <div style="margin-top:2px;margin-bottom:5px" class="tlabel" style="font-family:var(--mono);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)">Suggeriti (clicca per aggiungere)</div>
-    <table><thead><tr><th>Cat.</th><th>Codice</th><th>Desc.</th><th>Qtà</th><th></th></tr></thead>
+    <div style="margin-top:2px;margin-bottom:5px" class="tlabel">${T('Suggeriti (clicca per aggiungere)','Suggested (click to add)')}</div>
+    <table><thead><tr><th>${T('Cat.','Cat.')}</th><th>${T('Codice','Code')}</th><th>${T('Desc.','Desc.')}</th><th>${T('Qtà','Qty')}</th><th></th></tr></thead>
     <tbody>${sugRows}</tbody></table>`:''}
     <div class="cbar">
-      <button class="cbtn" id="cb1" onclick="copyTab()">📋 Copia tabella</button>
-      <button class="cbtn" id="cb2" onclick="copyOrdine()">📄 Copia lista</button>
-      <button class="cbtn" id="cb3" onclick="exportCSV()">⬇ Esporta CSV</button>
-      <button class="cbtn acc" onclick="openSaveModal()">💾 Salva come Kit</button>
+      <button class="cbtn" id="cb1" onclick="copyTab()">📋 ${T('Copia tabella','Copy table')}</button>
+      <button class="cbtn" id="cb2" onclick="copyOrdine()">📄 ${T('Copia lista','Copy list')}</button>
+      <button class="cbtn" id="cb3" onclick="exportCSV()">⬇ CSV</button>
+      <button class="cbtn" id="cb4" onclick="exportExcel()">⬇ Excel</button>
+      <button class="cbtn acc" onclick="openSaveModal()">💾 ${T('Salva come Kit','Save as kit')}</button>
     </div>
     <div class="sep"></div>
     <div class="nav">
-      ${W.s>0?`<button class="btn-b" onclick="wGo(W.s-1)">← Modifica selezioni</button>`:`<button class="btn-b" onclick="setMode('kits')">← Torna ai Kit</button>`}
-      <button class="btn-r" onclick="setMode('wizard')">↺ Ricomincia</button>
+      ${W.s>0?`<button class="btn-b" onclick="wGo(W.s-1)">${T('← Modifica selezioni','← Change selections')}</button>`:`<button class="btn-b" onclick="setMode('kits')">${T('← Torna ai Kit','← Back to kits')}</button>`}
+      <button class="btn-r" onclick="setMode('wizard')">↺ ${T('Ricomincia','Start over')}</button>
     </div>`;
 }
 
 function bomRemove(i){BOM.splice(i,1);renderBOM();}
-function bomAddSug(p){BOM.push({cat:p.cat,cod:p.cod,d:p.d,qty:p.qty||1});window._SUG=(window._SUG||[]).filter(s=>s.cod!==p.cod);renderBOM();}
+function bomAddSug(i){const p=(window._SUG||[])[i];if(!p)return;BOM.push({cat:p.cat,cod:p.cod,d:p.d,qty:p.qty||1});window._SUG=window._SUG.filter(s=>s.cod!==p.cod);renderBOM();}
 function toggleAddRow(){SHOW_ADD_ROW=!SHOW_ADD_ROW;renderBOM();}
 function bomAddManual(){
   const cat=document.getElementById('ar-cat').value.trim();
   const cod=document.getElementById('ar-cod').value.trim();
   const d=document.getElementById('ar-d').value.trim();
   const qty=parseInt(document.getElementById('ar-qty').value)||1;
-  if(!cod&&!d){alert('Inserisci almeno codice o descrizione.');return;}
-  BOM.push({cat:cat||'Articolo',cod,d,qty});
+  if(!cod&&!d){alert(T('Inserisci almeno codice o descrizione.','Enter at least a code or a description.'));return;}
+  BOM.push({cat:cat||T('Articolo','Item'),cod,d,qty});
   SHOW_ADD_ROW=false;renderBOM();
 }
 // Variabili drawer catalogo
@@ -876,7 +926,7 @@ function renderCatalogDrawer(){
   const filt=CATALOG_ITEMS.filter(it=>{
     const mc=_DF==='Tutto'||it.cat===_DF;
     const q=_DQ.toLowerCase();
-    return mc&&(!q||it.cod.toLowerCase().includes(q)||it.d.toLowerCase().includes(q));
+    return mc&&(!q||it.cod.toLowerCase().includes(q)||L(it,'d').toLowerCase().includes(q)||it.d.toLowerCase().includes(q));
   });
 
   const bomCods=new Set(BOM.map(r=>r.cod));
@@ -884,12 +934,12 @@ function renderCatalogDrawer(){
   const rows=filt.map(it=>{
     const inBom=bomCods.has(it.cod);
     return`<tr>
-      <td><span class="pcat">${it.cat}</span></td>
-      <td style="font-family:var(--mono);font-size:.72rem;color:var(--acc)">${esc(it.cod)}</span></td>
-      <td>${esc(it.d)}</td>
+      <td><span class="pcat">${esc(catLabel(it.cat))}</span></td>
+      <td style="font-family:var(--mono);font-size:.72rem;color:var(--acc)">${esc(it.cod)}</td>
+      <td>${esc(L(it,'d'))}</td>
       <td><button class="add-btn${inBom?' added':''}"
-        onclick="drawerAdd(${JSON.stringify(it).replace(/"/g,'&quot;')})">
-        ${inBom?'✓ in BOM':'+ aggiungi'}
+        onclick="drawerAdd('${esc(it.cod).replace(/'/g,'&#39;')}')">
+        ${inBom?'✓ in BOM':`+ ${T('aggiungi','add')}`}
       </button></td>
     </tr>`;
   }).join('');
@@ -903,24 +953,24 @@ function renderCatalogDrawer(){
   backdrop.innerHTML=`
     <div class="cat-drawer">
       <div class="cat-drawer-head">
-        <div class="cat-drawer-title">+ Dal catalogo</div>
+        <div class="cat-drawer-title">+ ${T('Dal catalogo','From catalogue')}</div>
         <button class="cat-drawer-close" onclick="closeCatalogDrawer()">×</button>
       </div>
       <div class="cat-drawer-body">
         <div class="cat-search">
-          <input id="dq" placeholder="Cerca codice o descrizione…" value="${esc(_DQ)}"
+          <input id="dq" placeholder="${T('Cerca codice o descrizione…','Search code or description…')}" value="${esc(_DQ)}"
             oninput="_DQ=this.value;renderCatalogDrawer()">
         </div>
         <div class="cat-filter">${cats.map(c=>`
-          <button class="cf${_DF===c?' on':''}" onclick="_DF='${c}';renderCatalogDrawer()">${c}</button>`).join('')}
+          <button class="cf${_DF===c?' on':''}" onclick="_DF='${c}';renderCatalogDrawer()">${catLabel(c)}</button>`).join('')}
         </div>
         <table>
-          <thead><tr><th>Cat.</th><th>Codice</th><th>Descrizione</th><th></th></tr></thead>
-          <tbody>${rows||`<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--mut)">Nessun risultato</td></tr>`}</tbody>
+          <thead><tr><th>Cat.</th><th>${T('Codice','Code')}</th><th>${T('Descrizione','Description')}</th><th></th></tr></thead>
+          <tbody>${rows||`<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--mut)">${T('Nessun risultato','No results')}</td></tr>`}</tbody>
         </table>
       </div>
       <div class="cat-drawer-footer" id="drawer-footer">
-        ${_DADD>0?`✓ ${_DADD} articol${_DADD===1?'o':'i'} aggiunt${_DADD===1?'o':'i'} alla BOM`:'Seleziona gli articoli da aggiungere.'}
+        ${_DADD>0?`✓ ${_DADD} ${_DADD===1?T('articolo aggiunto alla BOM','item added to the BOM'):T('articoli aggiunti alla BOM','items added to the BOM')}`:T('Seleziona gli articoli da aggiungere.','Select the items to add.')}
       </div>
     </div>`;
 
@@ -933,12 +983,13 @@ function renderCatalogDrawer(){
   }, 20);
 }
 
-function drawerAdd(item){
+function drawerAdd(cod){
+  const item=CATALOG_ITEMS.find(a=>a.cod===cod);if(!item)return;
   const idx=BOM.findIndex(r=>r.cod===item.cod);
   if(idx>=0){
     BOM[idx].qty=(BOM[idx].qty||1)+1;
   } else {
-    BOM.push({cat:item.cat, cod:item.cod, d:item.d, qty:1});
+    BOM.push({cat:catLabel(item.cat), cod:item.cod, d:L(item,'d'), qty:1});
     _DADD++;
   }
   // Ri-renderizza solo il drawer (la BOM in background si aggiorna alla chiusura)
@@ -974,32 +1025,31 @@ function rKits(){
   const uk=getUserKits();
   const all=[...uk.map(k=>({...k,user:true})),...PRESETS];
   document.getElementById('content').innerHTML=`
-    <div class="stitle">Kit preconfigurati</div>
-    <div class="shint">Scegli un kit standard o modifica/usa i tuoi kit salvati. Puoi importare kit da file CSV o da un link condiviso.</div>
+    <div class="stitle">${T('Kit preconfigurati','Preset kits')}</div>
+    <div class="shint">${T('Scegli un kit standard o modifica/usa i tuoi kit salvati. Puoi importare kit da file CSV (con le colonne Codice, Descrizione e Qtà) o da un link condiviso.','Pick a standard kit or edit/use your saved kits. You can import kits from a CSV file (with the columns Code, Description and Qty) or from a shared link.')}</div>
     <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
-      <label class="cbtn" style="cursor:pointer">📥 Importa CSV<input type="file" accept=".csv" style="display:none" onchange="importCSVKit(this)"></label>
-      <button class="cbtn" onclick="checkURLKit()">🔗 Importa da link</button>
+      <label class="cbtn" style="cursor:pointer">📥 ${T('Importa CSV','Import CSV')}<input type="file" accept=".csv,.txt,text/csv" style="display:none" onchange="importCSVKit(this)"></label>
+      <button class="cbtn" onclick="checkURLKit()">🔗 ${T('Importa da link','Import from link')}</button>
     </div>
-    ${uk.length?`<div class="info gn">💚 Hai <strong>${uk.length} kit salvat${uk.length===1?'o':'i'}</strong> personalizzati (in cima, bordo verde).</div>`:''}
+    ${uk.length?`<div class="info gn">💚 ${T(`Hai <strong>${uk.length} ${uk.length===1?'kit salvato':'kit salvati'}</strong> personalizzati (in cima, bordo verde).`,`You have <strong>${uk.length} saved ${uk.length===1?'kit':'kits'}</strong> of your own (at the top, green border).`)}</div>`:''}
     <div class="kit-grid">${all.map(k=>kitCard(k)).join('')}</div>`;
 }
 
 function kitCard(k){
   const del=k.user?`<button class="kit-del" onclick="delKit('${k.id}',event)">×</button>`:'';
-  const tags=(k.tags||[]).map(t=>`<span class="tag ${t.includes('EU')?'g':t.includes('USA')?'gr':'n'}">${t}</span>`).join('');
-  const items=(k.bom||[]).slice(0,5).map(i=>`<div>${i.cod} — ${i.d}</div>`).join('');
-  const more=(k.bom||[]).length>5?`<div style="color:var(--acc)">+${k.bom.length-5} altri</div>`:'';
-  const shareUrl=makeShareURL(k);
+  const tags=(k.tags||[]).map(t=>`<span class="tag ${t.includes('EU')?'g':t.includes('USA')?'gr':'n'}">${esc(t)}</span>`).join('');
+  const items=(k.bom||[]).slice(0,5).map(i=>`<div>${esc(i.cod)} — ${esc(L(i,'d'))}</div>`).join('');
+  const more=(k.bom||[]).length>5?`<div style="color:var(--acc)">+${k.bom.length-5} ${T('altri','more')}</div>`:'';
   return`
     <div class="kit-card ${k.user?'user-k':''}">
-      <div class="kit-top"><div class="kit-name">${esc(k.name)}</div>${del}</div>
-      <div class="kit-desc">${esc(k.desc||'')}</div>
+      <div class="kit-top"><div class="kit-name">${esc(L(k,'name'))}</div>${del}</div>
+      <div class="kit-desc">${esc(L(k,'desc'))}</div>
       <div class="kit-tags">${tags}</div>
       <div class="kit-items">${items}${more}</div>
       <div class="kit-cta">
-        <button class="btn-kit primary" onclick="useKit('${k.id}')">Apri BOM →</button>
-        <button class="btn-kit share" onclick="copyShareLink('${k.id}')">🔗 Condividi</button>
-        ${k.user?`<button class="btn-kit sec" onclick="editKit('${k.id}')">✎ Modifica</button>`:''}
+        <button class="btn-kit primary" onclick="useKit('${k.id}')">${T('Apri BOM →','Open BOM →')}</button>
+        <button class="btn-kit share" onclick="copyShareLink('${k.id}')">🔗 ${T('Condividi','Share')}</button>
+        ${k.user?`<button class="btn-kit sec" onclick="editKit('${k.id}')">✎ ${T('Modifica','Edit')}</button>`:''}
       </div>
     </div>`;}
 
@@ -1007,8 +1057,8 @@ function findKit(id){return getUserKits().find(k=>k.id===id)||PRESETS.find(k=>k.
 
 function useKit(id){
   const k=findKit(id);if(!k)return;
-  BOM=k.bom.map(r=>({...r,qty:r.qty||1}));
-  window._WLABEL=k.name;window._SUG=[];
+  BOM=k.bom.map(r=>({cat:k.user?r.cat:catLabel(r.cat),cod:r.cod,d:L(r,'d'),qty:r.qty||1}));
+  window._WLABEL=L(k,'name');window._SUG=[];
   W.s=7;MODE='kit-detail';
   renderHNav();
   renderBOM(true);
@@ -1030,7 +1080,7 @@ function rKitDetail(){renderBOM(true);}
 
 function delKit(id,e){
   e.stopPropagation();
-  if(!confirm('Eliminare questo kit?'))return;
+  if(!confirm(T('Eliminare questo kit?','Delete this kit?')))return;
   saveUserKits(getUserKits().filter(k=>k.id!==id));
   renderHNav();rKits();
 }
@@ -1044,61 +1094,110 @@ function makeShareURL(kit){
 function copyShareLink(id){
   const k=findKit(id);if(!k)return;
   const url=makeShareURL(k);
-  navigator.clipboard.writeText(url).then(()=>alert('Link copiato!\n\nChiunque apra questo link potrà importare il kit.'));
+  navigator.clipboard.writeText(url).then(()=>alert(T('Link copiato!\n\nChiunque apra questo link potrà importare il kit.','Link copied!\n\nAnyone who opens this link can import the kit.')));
 }
 
 function checkURLKit(){
   const params=new URLSearchParams(location.search);
   const raw=params.get('kit');
-  if(!raw){alert('Nessun kit trovato nell\'URL corrente.\nCondividi un link generato con "🔗 Condividi".');return;}
+  if(!raw){alert(T('Nessun kit trovato nell\'URL corrente.\nCondividi un link generato con "🔗 Condividi".','No kit found in the current URL.\nShare a link made with "🔗 Share".'));return;}
   importKitFromBase64(raw);
 }
 
 function importKitFromBase64(raw){
   try{
     const data=JSON.parse(decodeURIComponent(escape(atob(raw))));
-    if(!data.name||!data.bom)throw new Error('Formato non valido');
-    const kit={id:'u_'+Date.now(),user:true,name:data.name,desc:data.desc||'',tags:data.tags||[],bom:data.bom,savedAt:new Date().toLocaleDateString('it-IT')};
-    if(confirm(`Importare kit "${data.name}" con ${data.bom.length} articoli?`)){
+    if(!data.name||!data.bom)throw new Error(T('Formato non valido','Invalid format'));
+    const kit={id:'u_'+Date.now(),user:true,name:data.name,desc:data.desc||'',tags:data.tags||[],bom:data.bom,savedAt:new Date().toLocaleDateString(LANG==='en'?'en-GB':'it-IT')};
+    if(confirm(T(`Importare kit "${data.name}" con ${data.bom.length} articoli?`,`Import kit "${data.name}" with ${data.bom.length} items?`))){
       const kits=getUserKits();kits.unshift(kit);saveUserKits(kits);
       renderHNav();rKits();
     }
-  }catch(err){alert('Errore nel decodificare il kit: '+err.message);}
+  }catch(err){alert(T('Errore nel decodificare il kit: ','Could not read the kit: ')+err.message);}
 }
 
 // Gestione URL kit integrata in initApp() — dopo il fetch dei dati
 
 // ── CSV ──────────────────────────────────────────────────────
+/** Cella sicura per CSV ed Excel: un testo che inizia come una formula non viene eseguito. */
+const cellaSicura=v=>(typeof v==='string'&&/^[=+\-@\t\r]/.test(v)?`'${v}`:v);
+const righeTabella=()=>[[T('Categoria','Category'),T('Codice','Code'),T('Descrizione','Description'),T('Qtà','Qty')],...BOM.map(r=>[r.cat||'',r.cod||'',r.d||'',Number(r.qty)||1])];
+const nomeFile=est=>`cablemaster-${(window._WLABEL||'bom').replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'').toLowerCase()||'bom'}.${est}`;
+function scarica(nome,dati,tipo){
+  const blob=dati instanceof Blob?dati:new Blob([dati],{type:tipo});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=nome;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+// CSV con «;» (come lo apre Excel in italiano) e le celle protette.
 function exportCSV(){
-  const rows=[['Categoria','Codice','Descrizione','Quantita'],...BOM.map(r=>[r.cat,r.cod,r.d,r.qty||1])];
-  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=`cablemaster-${(window._WLABEL||'bom').replace(/[^a-z0-9]/gi,'_').toLowerCase()}.csv`;
-  a.click();
+  const q=v=>`"${String(cellaSicura(v)??'').replace(/"/g,'""')}"`;
+  scarica(nomeFile('csv'),'\uFEFF'+righeTabella().map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');
+}
+// Excel: il modulo si carica solo quando serve (ed è salvato per l'uso offline).
+async function exportExcel(){
+  try{
+    const {creaXlsx}=await import('./xlsx.js');
+    const righe=[[`${T('Distinta','BOM')} — ${window._WLABEL||''}`],[],...righeTabella().map(r=>r.map(cellaSicura))];
+    scarica(nomeFile('xlsx'),creaXlsx(righe,T('Distinta','BOM'),[22,18,56,6]),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }catch(e){
+    console.error(e);
+    alert(T('Excel non disponibile: riprova con la rete.','Excel not available: try again online.'));
+  }
 }
 
+/** Tutte le righe di un CSV (separatore ; tab o , ricavato dalla prima riga; virgolette come in Excel). */
+function righeCSV(testo){
+  const righe=testo.replace(/^\uFEFF/,'').split(/\r?\n/).filter(r=>r.trim());
+  if(!righe.length) return [];
+  const sep=[';','\t',','].map(c=>[c,righe[0].split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  return righe.map(r=>{
+    const out=[];let cur='',q=false;
+    for(let i=0;i<r.length;i++){
+      const ch=r[i];
+      if(ch==='"'){ if(q&&r[i+1]==='"'){cur+='"';i++;} else q=!q; }
+      else if(ch===sep&&!q){out.push(cur);cur='';}
+      else cur+=ch;
+    }
+    out.push(cur);
+    return out.map(x=>x.trim());
+  });
+}
+/** Colonne riconosciute nell'intestazione di un CSV di distinta (italiano o inglese). */
+const COLONNE_KIT={
+  cat:/^(cat\.?|categoria|category)$/,
+  cod:/^(cod\.?|codice|code|item code|articolo|item)$/,
+  d:/^(d|desc\.?|descrizione|description)$/,
+  qty:/^(q|qt|qta|qtà|q\.tà|quantità|quantita|qty|quantity|pz)$/,
+};
 function importCSVKit(input){
   const file=input.files[0];if(!file)return;
+  input.value='';
   const reader=new FileReader();
   reader.onload=e=>{
-    const lines=e.target.result.split('\n').filter(l=>l.trim());
-    const header=lines[0].split(',').map(h=>h.replace(/"/g,'').trim().toLowerCase());
-    const getCol=(row,name)=>{const i=header.findIndex(h=>h.includes(name));return i>=0?row[i].replace(/"/g,'').trim():''};
-    const bom=lines.slice(1).map(line=>{
-      const cols=line.split(',');
-      return{cat:getCol(cols,'cat'),cod:getCol(cols,'cod'),d:getCol(cols,'desc'),qty:parseInt(getCol(cols,'quant'))||1};
-    }).filter(r=>r.cod||r.d);
-    if(!bom.length){alert('Nessun articolo trovato nel CSV.');return;}
-    const name=file.name.replace('.csv','').replace(/_/g,' ');
-    const kit={id:'u_'+Date.now(),user:true,name,desc:`Importato da ${file.name}`,tags:[],bom,savedAt:new Date().toLocaleDateString('it-IT')};
-    if(confirm(`Importare kit "${name}" con ${bom.length} articoli?`)){
+    const dati=righeCSV(String(e.target.result||''));
+    const h=dati.findIndex(r=>r.some(c=>COLONNE_KIT.cod.test(c.toLowerCase())));
+    if(h<0){alert(T('Intestazione non riconosciuta: serve almeno la colonna Codice.','Header not recognised: at least a Code column is required.'));return;}
+    const col=Object.fromEntries(Object.entries(COLONNE_KIT).map(([k,re])=>[k,dati[h].findIndex(c=>re.test(c.toLowerCase()))]));
+    // Le celle protette all'esportazione ('=…) tornano come erano.
+    const cella=(r,k)=>col[k]<0?'':String(r[col[k]]??'').replace(/^'(?=[=+\-@])/,'').trim();
+    const perCod=new Map(catalogoTutto().map(a=>[a.cod,a]));
+    const bom=dati.slice(h+1).map(r=>{
+      const cod=cella(r,'cod');
+      const a=perCod.get(cod);
+      const q=parseInt(cella(r,'qty'),10);
+      return{cat:cella(r,'cat')||(a?catLabel(a.cat):''),cod,d:cella(r,'d')||(a?L(a,'d'):''),qty:q>0?q:1};
+    }).filter(r=>r.cod||r.d).slice(0,400);
+    if(!bom.length){alert(T('Nessun articolo trovato nel CSV.','No items found in the CSV.'));return;}
+    const name=file.name.replace(/\.(csv|txt)$/i,'').replace(/[_-]+/g,' ').slice(0,80);
+    const kit={id:'u_'+Date.now(),user:true,name,desc:`${T('Importato da','Imported from')} ${file.name}`,tags:[],bom,savedAt:new Date().toLocaleDateString(LANG==='en'?'en-GB':'it-IT')};
+    if(confirm(T(`Importare kit "${name}" con ${bom.length} articoli?`,`Import kit "${name}" with ${bom.length} items?`))){
       const kits=getUserKits();kits.unshift(kit);saveUserKits(kits);
       renderHNav();rKits();
     }
   };
   reader.readAsText(file,'UTF-8');
-  input.value='';
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1109,32 +1208,33 @@ function rCatalog(){
   const filt=CATALOG_ITEMS.filter(it=>{
     const mc=CAT_F==='Tutto'||it.cat===CAT_F;
     const q=CAT_Q.toLowerCase();
-    return mc&&(!q||it.cod.toLowerCase().includes(q)||it.d.toLowerCase().includes(q));
+    return mc&&(!q||it.cod.toLowerCase().includes(q)||L(it,'d').toLowerCase().includes(q)||it.d.toLowerCase().includes(q));
   });
   const cc=Object.keys(CART).length;
   document.getElementById('content').innerHTML=`
-    <div class="stitle">Catalogo articoli</div>
-    <div class="shint">Filtra, cerca e aggiungi articoli alla lista ordine. ${cc?`<strong style="color:var(--grn)">${cc} art. selezionati.</strong> <a href="#" onclick="setMode('cart');return false" style="color:var(--acc)">→ Lista ordine</a>`:''}</div>
-    <div class="cat-search"><input placeholder="Cerca codice o descrizione…" value="${esc(CAT_Q)}" oninput="CAT_Q=this.value;rCatalog()" id="cq" autofocus></div>
-    <div class="cat-filter">${cats.map(c=>`<button class="cf ${CAT_F===c?'on':''}" onclick="CAT_F='${c}';rCatalog()">${c}</button>`).join('')}</div>
+    <div class="stitle">${T('Catalogo articoli','Item catalogue')}</div>
+    <div class="shint">${T('Filtra, cerca e aggiungi articoli alla lista ordine.','Filter, search and add items to the order list.')} ${cc?`<strong style="color:var(--grn)">${cc} ${T('art. selezionati.','items selected.')}</strong> <a href="#" onclick="setMode('cart');return false" style="color:var(--acc)">→ ${T('Lista ordine','Order list')}</a>`:''}</div>
+    <div class="cat-search"><input placeholder="${T('Cerca codice o descrizione…','Search code or description…')}" value="${esc(CAT_Q)}" oninput="CAT_Q=this.value;rCatalog()" id="cq" autofocus></div>
+    <div class="cat-filter">${cats.map(c=>`<button class="cf ${CAT_F===c?'on':''}" onclick="CAT_F='${c}';rCatalog()">${catLabel(c)}</button>`).join('')}</div>
     <table>
-      <thead><tr><th>Cat.</th><th>Codice</th><th>Descrizione</th><th></th></tr></thead>
+      <thead><tr><th>Cat.</th><th>${T('Codice','Code')}</th><th>${T('Descrizione','Description')}</th><th></th></tr></thead>
       <tbody>${filt.map(it=>{
         const ic=!!CART[it.cod];
         return`<tr>
-          <td><span class="pcat">${it.cat}</span></td>
-          <td><span class="pcode">${it.cod}</span></td>
-          <td>${esc(it.d)}</td>
-          <td><button class="add-btn ${ic?'added':''}" onclick='toggleCart(${JSON.stringify(it)})'>${ic?'✓ aggiunto':'+ aggiungi'}</button></td>
+          <td><span class="pcat">${esc(catLabel(it.cat))}</span></td>
+          <td><span class="pcode">${esc(it.cod)}</span></td>
+          <td>${esc(L(it,'d'))}</td>
+          <td><button class="add-btn ${ic?'added':''}" onclick="toggleCart('${esc(it.cod).replace(/'/g,'&#39;')}')">${ic?`✓ ${T('aggiunto','added')}`:`+ ${T('aggiungi','add')}`}</button></td>
         </tr>`}).join('')}
-        ${!filt.length?`<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--mut)">Nessun risultato</td></tr>`:''}
+        ${!filt.length?`<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--mut)">${T('Nessun risultato','No results')}</td></tr>`:''}
       </tbody>
     </table>`;
   setTimeout(()=>{const q=document.getElementById('cq');if(q&&CAT_Q){q.focus();q.setSelectionRange(q.value.length,q.value.length);}},10);
   updateCartBar();
 }
 
-function toggleCart(it){
+function toggleCart(cod){
+  const it=CATALOG_ITEMS.find(a=>a.cod===cod);if(!it)return;
   if(CART[it.cod])delete CART[it.cod];else CART[it.cod]={...it,qty:1};
   rCatalog();renderHNav();
 }
@@ -1146,9 +1246,9 @@ function updateCartBar(){
 
 function rCart(){
   const items=Object.values(CART);
-  if(!items.length){document.getElementById('content').innerHTML=`<div class="stitle">Lista ordine</div><div class="shint">Nessun articolo selezionato.</div><button class="btn-acc" onclick="setMode('catalog')">→ Vai al catalogo</button>`;return;}
-  BOM=items.map(it=>({cat:it.cat,cod:it.cod,d:it.d,qty:it.qty||1}));
-  window._WLABEL='Lista libera';window._SUG=[];W.s=-1;
+  if(!items.length){document.getElementById('content').innerHTML=`<div class="stitle">${T('Lista ordine','Order list')}</div><div class="shint">${T('Nessun articolo selezionato.','No items selected.')}</div><button class="btn-acc" onclick="setMode('catalog')">→ ${T('Vai al catalogo','Go to the catalogue')}</button>`;return;}
+  BOM=items.map(it=>({cat:catLabel(it.cat),cod:it.cod,d:L(it,'d'),qty:it.qty||1}));
+  window._WLABEL=T('Lista libera','Free list');window._SUG=[];W.s=-1;
   MODE='cart';
   renderHNav();renderBOM();
 }
@@ -1164,14 +1264,14 @@ function openSaveModal(){
 function closeModal(){document.getElementById('save-modal').style.display='none';}
 function doSaveKit(){
   const name=document.getElementById('kit-name-in').value.trim();
-  if(!name){alert('Inserisci un nome per il kit.');return;}
+  if(!name){alert(T('Inserisci un nome per il kit.','Enter a name for the kit.'));return;}
   const notes=document.getElementById('kit-notes-in').value.trim();
-  if(!BOM.length){alert('BOM vuota.');return;}
+  if(!BOM.length){alert(T('BOM vuota.','The BOM is empty.'));return;}
   const tags=extractTags(name,BOM);
-  const kit={id:'u_'+Date.now(),user:true,name,desc:notes||'Kit personalizzato.',notes,tags,bom:JSON.parse(JSON.stringify(BOM)),savedAt:new Date().toLocaleDateString('it-IT')};
+  const kit={id:'u_'+Date.now(),user:true,name,desc:notes||T('Kit personalizzato.','Custom kit.'),notes,tags,bom:JSON.parse(JSON.stringify(BOM)),savedAt:new Date().toLocaleDateString(LANG==='en'?'en-GB':'it-IT')};
   const kits=getUserKits();kits.unshift(kit);saveUserKits(kits);
   closeModal();renderHNav();
-  if(confirm(`Kit "${name}" salvato!\n\nVuoi vedere i kit?`))setMode('kits');
+  if(confirm(T(`Kit "${name}" salvato!\n\nVuoi vedere i kit?`,`Kit "${name}" saved!\n\nDo you want to see the kits?`)))setMode('kits');
 }
 function extractTags(name,bom){
   const t=[];
@@ -1187,12 +1287,12 @@ function extractTags(name,bom){
 // COPIA / EXPORT
 // ═══════════════════════════════════════════════════════════════
 function copyTab(){
-  const txt='Categoria\tCodice\tDescrizione\tQty\n'+BOM.map(r=>`${r.cat}\t${r.cod}\t${r.d}\t${r.qty||1}`).join('\n');
-  navigator.clipboard.writeText(txt).then(()=>flash('cb1','✓ Copiato','📋 Copia tabella'));
+  const txt=righeTabella().map(r=>r.map(c=>String(cellaSicura(c)??'').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>flash('cb1',T('✓ Copiato','✓ Copied'),`📋 ${T('Copia tabella','Copy table')}`));
 }
 function copyOrdine(){
-  const lines=[`ORDINE — ${window._WLABEL||''}`,'',...BOM.map(r=>`${r.qty||1}\t${r.cod}\t${r.d}`)];
-  navigator.clipboard.writeText(lines.join('\n')).then(()=>flash('cb2','✓ Copiato','📄 Lista'));
+  const lines=[`${T('ORDINE','ORDER')} — ${window._WLABEL||''}`,'',...BOM.map(r=>`${r.qty||1}\t${r.cod}\t${r.d}`)];
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>flash('cb2',T('✓ Copiato','✓ Copied'),`📄 ${T('Copia lista','Copy list')}`));
 }
 function flash(id,ok,orig){
   const b=document.getElementById(id);if(!b)return;
@@ -1223,8 +1323,9 @@ document.querySelector('.hb').addEventListener('click',()=>{
 
 function openAdmin(){
   // deep-copy del catalogo in memoria per editing locale
-  _admCat=JSON.parse(JSON.stringify({
-    _meta:      window._catRaw?._meta||{version:'?'},
+  // Copia del catalogo com'è nel file: articoli disattivati compresi e senza i campi alias di hydrate().
+  _admCat=window._catRaw?JSON.parse(JSON.stringify(window._catRaw)):JSON.parse(JSON.stringify({
+    _meta:      {version:'?'},
     motori:     DB.motori,
     cavi:       DB.cavi,
     connettori: DB.connettori,
@@ -1271,8 +1372,10 @@ function admRenderEditor(){
     const subbg=a.sostituito_da?'var(--gld2)':'';
     return`<tr class="${a.attivo===false?'inactive':''}">
       <td><span class="adm-cod">${esc(a.cod)}</span></td>
-      <td><input class="adm-edit" value="${esc(a.d)}"
-        oninput="_admCat.catalogo[${ri}].d=this.value;admMarkSaved(false)"></td>
+      <td><input class="adm-edit" value="${esc(a.d)}" placeholder="IT"
+        oninput="_admCat.catalogo[${ri}].d=this.value;admMarkSaved(false)">
+        <input class="adm-edit" style="color:var(--mut)" value="${esc(a.d_en||'')}" placeholder="EN"
+        oninput="admSetDescEn(${ri},this.value)"></td>
       <td><span class="pcat">${esc(a.cat)}</span></td>
       <td style="text-align:center">
         <button class="adm-toggle ${a.attivo!==false?'on':'off'}"
@@ -1301,7 +1404,7 @@ function admRenderEditor(){
     </div>
     <table class="adm-table">
       <thead><tr>
-        <th>Codice</th><th>Descrizione</th><th>Cat.</th>
+        <th>Codice</th><th>Descrizione IT / EN</th><th>Cat.</th>
         <th style="text-align:center">Attivo</th><th>Sostituito da</th>
       </tr></thead>
       <tbody>${rows}</tbody>
@@ -1316,6 +1419,11 @@ function admToggleAttivo(ri){
   admRenderEditor();
 }
 
+function admSetDescEn(ri,v){
+  const a=_admCat.catalogo[ri];
+  if(v.trim()) a.d_en=v; else delete a.d_en;
+  admMarkSaved(false);
+}
 function admAddArticolo(){
   const cod=prompt('Codice nuovo articolo:');
   if(!cod||!cod.trim()) return;
@@ -1337,11 +1445,11 @@ function admMarkSaved(saved){
 function admRenderImport(){
   document.getElementById('adm-body').innerHTML=`
     <div class="stitle" style="font-size:1.1rem;margin-bottom:6px">Import da CSV / Excel</div>
-    <div class="shint">Carica un file CSV con colonne: <strong>Codice, Descrizione, Categoria</strong>.
+    <div class="shint">Carica un file CSV con colonne: <strong>Codice, Descrizione, Categoria</strong> (facoltativa <strong>Descrizione EN</strong>), separate da <strong>;</strong> o <strong>,</strong>.
     L'app confronta con il catalogo attuale e mostra le differenze prima di applicare.</div>
     <div style="border:2px dashed var(--brd);border-radius:var(--r);padding:28px;text-align:center;margin-bottom:16px">
       <div style="font-size:1.3rem;margin-bottom:8px">📂</div>
-      <div style="font-size:.8rem;color:var(--mut);margin-bottom:12px">CSV con header: Codice, Descrizione, Categoria</div>
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:12px">CSV con header: Codice, Descrizione, Descrizione EN, Categoria</div>
       <label class="cbtn acc" style="cursor:pointer">
         Scegli file CSV
         <input type="file" accept=".csv" style="display:none" onchange="admParseCSV(this)">
@@ -1354,26 +1462,30 @@ function admParseCSV(input){
   const file=input.files[0]; if(!file) return;
   const reader=new FileReader();
   reader.onload=e=>{
-    const lines=e.target.result.split(/\r?\n/).filter(l=>l.trim());
-    if(!lines.length){alert('File vuoto.');return;}
-    const header=lines[0].split(',').map(h=>h.replace(/"/g,'').trim().toLowerCase());
+    const dati=righeCSV(String(e.target.result||''));
+    if(!dati.length){alert('File vuoto.');return;}
+    const header=dati[0].map(h=>h.toLowerCase());
+    const inglese=h=>/(\ben\b|_en\b|inglese|english)/.test(h);
     const iCod =header.findIndex(h=>h.includes('cod'));
-    const iDesc=header.findIndex(h=>h.includes('desc'));
+    const iDesc=header.findIndex(h=>h.includes('desc')&&!inglese(h));
+    const iDescEn=header.findIndex(h=>h.includes('desc')&&inglese(h));
     const iCat =header.findIndex(h=>h.includes('cat'));
     if(iCod<0){alert('Colonna Codice non trovata.');return;}
 
-    const parseCell=(row,i)=>i>=0?(row[i]||'').replace(/^"|"$/g,'').trim():'';
-    const incoming=lines.slice(1).map(line=>{
-      const row=line.match(/(".*?"|[^,]+|(?<=,)(?=,)|(?<=,)$)/g)||line.split(',');
-      return{cod:parseCell(row,iCod),d:parseCell(row,iDesc),cat:parseCell(row,iCat)||'Accessorio'};
+    const parseCell=(row,i)=>i>=0?String(row[i]??'').replace(/^'(?=[=+\-@])/,'').trim():'';
+    const incoming=dati.slice(1).map(row=>{
+      const r={cod:parseCell(row,iCod),d:parseCell(row,iDesc),cat:parseCell(row,iCat)||'Accessorio'};
+      if(iDescEn>=0) r.d_en=parseCell(row,iDescEn);
+      return r;
     }).filter(r=>r.cod);
 
     const currentMap=Object.fromEntries((_admCat.catalogo||CATALOG_ITEMS).map(a=>[a.cod,a]));
     const incomingMap=Object.fromEntries(incoming.map(a=>[a.cod,a]));
 
     const nuovi      =incoming.filter(a=>!currentMap[a.cod]);
-    const cambiati   =incoming.filter(a=>currentMap[a.cod]&&currentMap[a.cod].d!==a.d);
-    const invariati  =incoming.filter(a=>currentMap[a.cod]&&currentMap[a.cod].d===a.d);
+    const diverso=a=>currentMap[a.cod].d!==a.d||(a.d_en!==undefined&&(currentMap[a.cod].d_en||'')!==a.d_en);
+    const cambiati   =incoming.filter(a=>currentMap[a.cod]&&diverso(a));
+    const invariati  =incoming.filter(a=>currentMap[a.cod]&&!diverso(a));
     const discontinuati=(_admCat.catalogo||CATALOG_ITEMS)
       .filter(a=>a.attivo!==false&&!incomingMap[a.cod]);
 
@@ -1446,12 +1558,17 @@ function admApplyDiff(){
   const cat=_admCat.catalogo||[];
 
   // Aggiungi nuovi
-  d.nuovi.forEach(a=>cat.push({cod:a.cod,d:a.d,cat:a.cat,attivo:true,sostituito_da:null}));
+  d.nuovi.forEach(a=>cat.push({cod:a.cod,d:a.d,...(a.d_en?{d_en:a.d_en}:{}),cat:a.cat,attivo:true,sostituito_da:null}));
 
   // Aggiorna cambiati
+  const enDaRivedere=[];
   d.cambiati.forEach(a=>{
     const ex=cat.find(x=>x.cod===a.cod);
-    if(ex) ex.d=a.d;
+    if(!ex) return;
+    // Cambia l'italiano senza una colonna EN: la traduzione vecchia va rivista.
+    if(ex.d!==a.d&&a.d_en===undefined&&ex.d_en) enDaRivedere.push(a.cod);
+    ex.d=a.d;
+    if(a.d_en!==undefined){ if(a.d_en) ex.d_en=a.d_en; else delete ex.d_en; }
   });
 
   // Marca discontinuati come inattivi
@@ -1462,7 +1579,7 @@ function admApplyDiff(){
 
   _admDiff=null;
   admMarkSaved(false);
-  alert(`Applicate: ${d.nuovi.length} nuovi, ${d.cambiati.length} aggiornati, ${d.discontinuati.length} marcati inattivi.\nEsporta il JSON e sostituisci catalog.json nel repo per rendere permanenti le modifiche.`);
+  alert(`Applicate: ${d.nuovi.length} nuovi, ${d.cambiati.length} aggiornati, ${d.discontinuati.length} marcati inattivi.${enDaRivedere.length?`\nDescrizione inglese da rivedere (cambiato l'italiano): ${enDaRivedere.join(', ')}.`:''}\nEsporta il JSON e sostituisci catalog.json nel repo per rendere permanenti le modifiche.`);
   admTab('editor', document.querySelectorAll('.adm-tab')[0]);
 }
 
@@ -1629,8 +1746,8 @@ function admCardRegola(tipo,i){
     return`<div class="adm-rule-art">
       <div style="display:grid;grid-template-columns:1.2fr 1fr ${vincolo?'1.4fr ':''}60px auto;gap:4px;align-items:end">
         <div>${lab('Codice')}<input class="adm-edit" style="font-family:var(--mono)" list="dl-regole-codici" value="${esc(a.cod||'')}" onchange="admRegola('${ap}').cod=this.value.trim();admRenderRegole()"></div>
-        <div>${lab('Cat. BOM')}<input class="adm-edit" value="${esc(a.cat||'')}" placeholder="dal catalogo" oninput="admSetOpz('${ap}','cat',this.value)"></div>
-        ${vincolo?`<div>${lab('Descrizione')}<input class="adm-edit" value="${esc(a.d||'')}" placeholder="dal catalogo" oninput="admSetOpz('${ap}','d',this.value)"></div>`:''}
+        <div>${lab('Cat. BOM (IT / EN)')}${admInputTesto(ap,'cat','dal catalogo')}</div>
+        ${vincolo?`<div>${lab('Descrizione (IT / EN)')}${admInputTesto(ap,'d','dal catalogo')}</div>`:''}
         <div>${lab('Q.tà')}<input class="adm-edit" type="number" min="1" value="${esc(a.qty||1)}" onchange="admSetQty('${ap}',this.value)"></div>
         <button class="adm-toggle off" style="margin-bottom:2px" onclick="admRemoveArticolo('${path}',${j})" title="Rimuovi articolo">✕</button>
       </div>
@@ -1645,7 +1762,7 @@ function admCardRegola(tipo,i){
       <div style="display:grid;gap:4px">
         ${vincolo?`${lab('ID')}<input class="adm-edit" value="${esc(r.id||'')}" oninput="_admRules.vincoli[${i}].id=this.value;admControllaRegole()">
         ${lab('Descrizione')}<input class="adm-edit" value="${esc(r.descrizione||'')}" oninput="_admRules.vincoli[${i}].descrizione=this.value">`
-        :`${lab('Messaggio (compare sotto l\'articolo suggerito)')}<input class="adm-edit" value="${esc(r.messaggio||'')}" oninput="_admRules.suggerimenti[${i}].messaggio=this.value">`}
+        :`${lab('Messaggio (compare sotto l\'articolo suggerito; IT / EN)')}${admInputTesto(path,'messaggio','')}`}
         ${lab('Quando')}${admEditorQuando(path,'sempre')}
       </div>
       <div style="margin-top:8px">
@@ -1655,9 +1772,20 @@ function admCardRegola(tipo,i){
       </div>
     </div>`;
 }
-function admSetOpz(path,k,v){
+// Testi delle regole: stringa (solo italiano) oppure {it, en}.
+const admTxt=(t,l)=>t&&typeof t==='object'?(t[l]||''):(l==='it'?(t||''):'');
+function admInputTesto(path,k,segnaposto){
   const o=admRegola(path);
-  if(v.trim()) o[k]=v; else delete o[k];
+  return['it','en'].map(l=>`<input class="adm-edit" value="${esc(admTxt(o[k],l))}" placeholder="${l.toUpperCase()}${segnaposto?' · '+segnaposto:''}" oninput="admSetTesto('${esc(path)}','${k}','${l}',this.value)">`).join('');
+}
+function admSetTesto(path,k,l,v){
+  const o=admRegola(path);
+  const t={it:admTxt(o[k],'it'),en:admTxt(o[k],'en')};
+  t[l]=v.trim();
+  if(t.en) o[k]=t.it?t:{it:'',en:t.en};
+  else if(t.it||k==='messaggio') o[k]=t.it;
+  else delete o[k];
+  admControllaRegole();
 }
 function admSetQty(path,v){
   const o=admRegola(path);
@@ -1792,14 +1920,10 @@ function admExportJSON(){
 
 function admExportCSV(){
   const all=_admCat?.catalogo||CATALOG_ITEMS;
-  const rows=[['Codice','Descrizione','Categoria','Attivo','Sostituito_da'],
-    ...all.map(a=>[a.cod,a.d,a.cat,a.attivo!==false?'SI':'NO',a.sostituito_da||''])];
-  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='catalogo-cablemaster.csv';
-  a.click();
+  const rows=[['Codice','Descrizione','Descrizione EN','Categoria','Attivo','Sostituito_da'],
+    ...all.map(a=>[a.cod,a.d,a.d_en||'',a.cat,a.attivo!==false?'SI':'NO',a.sostituito_da||''])];
+  const csv=rows.map(r=>r.map(v=>`"${String(cellaSicura(v)).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  scarica('catalogo-cablemaster.csv','\uFEFF'+csv,'text/csv;charset=utf-8');
 }
 
 // ─── AVVIO ────────────────────────────────────────────────────
@@ -1808,16 +1932,16 @@ function showLoader(msg){
   document.getElementById('content').innerHTML=
     '<div style="padding:48px 0;text-align:center;color:var(--mut)">' +
     '<div style="font-size:1.6rem;margin-bottom:12px">⚙️</div>' +
-    '<div style="font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase">'+(msg||'Caricamento…')+'</div></div>';
+    '<div style="font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase">'+(msg||T('Caricamento…','Loading…'))+'</div></div>';
 }
 
 function showError(msg){
   document.getElementById('content').innerHTML=
     '<div style="padding:48px 0;text-align:center">' +
     '<div style="font-size:1.6rem;margin-bottom:12px">⚠️</div>' +
-    '<div style="color:var(--red);font-family:var(--mono);font-size:.75rem;margin-bottom:8px">'+msg+'</div>' +
-    '<div style="font-size:.75rem;color:var(--mut)">Controlla che catalog.json e rules.json siano presenti.</div>' +
-    '<button class="btn-n" style="margin-top:18px" onclick="initApp()">↺ Riprova</button></div>';
+    '<div style="color:var(--red);font-family:var(--mono);font-size:.75rem;margin-bottom:8px">'+esc(msg)+'</div>' +
+    '<div style="font-size:.75rem;color:var(--mut)">'+T('Controlla che catalog.json e rules.json siano presenti.','Check that catalog.json and rules.json are present.')+'</div>' +
+    '<button class="btn-n" style="margin-top:18px" onclick="initApp()">↺ '+T('Riprova','Retry')+'</button></div>';
 }
 
 function hydrate(cat, rules){
@@ -1852,7 +1976,7 @@ function hydrate(cat, rules){
 }
 
 async function initApp(){
-  showLoader('Caricamento catalogo…');
+  showLoader(T('Caricamento catalogo…','Loading catalogue…'));
   try {
     const [catResp, rulesResp] = await Promise.all([
       fetch('./catalog.json'),
@@ -1862,6 +1986,7 @@ async function initApp(){
     if(!rulesResp.ok) throw new Error('rules.json: '   + rulesResp.status + ' ' + rulesResp.statusText);
     const [cat, rules] = await Promise.all([catResp.json(), rulesResp.json()]);
     hydrate(cat, rules);
+    testiFissi();
     const raw = new URLSearchParams(location.search).get('kit');
     if(raw) setTimeout(()=>importKitFromBase64(raw), 400);
     render();

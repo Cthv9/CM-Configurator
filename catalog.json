@@ -9,6 +9,7 @@
       "label": "CM4",
       "desc": "Cablemaster CM-4",
       "sub": "Cavo Ø 13–20mm · 12V o 24V DC",
+      "sub_en": "Cable Ø 13–20mm · 12V or 24V DC",
       "tensioni": {
         "12V": "05010",
         "24V": "05013"
@@ -30,6 +31,7 @@
       "label": "CM7",
       "desc": "Cablemaster CM-7",
       "sub": "Cavo Ø 20–32mm · 12V o 24V DC",
+      "sub_en": "Cable Ø 20–32mm · 12V or 24V DC",
       "tensioni": {
         "12V": "04020",
         "24V": "04022",
@@ -56,11 +58,14 @@
       "label": "CM8",
       "desc": "Cablemaster CM-8",
       "sub": "Cavo Ø 32–42mm (50mm con kit) · 24V DC",
+      "sub_en": "Cable Ø 32–42mm (50mm with kit) · 24V DC",
       "tensioni": {
         "24V": "04091",
         "24V s/HP": "4091NOHP"
       },
-      "hawse_incluso": { "04091": "04093" },
+      "hawse_incluso": {
+        "04091": "04093"
+      },
       "od_max": 42,
       "cavi_ids": [
         "100A_4c_W",
@@ -74,17 +79,21 @@
         "85425",
         "85480"
       ],
-      "note": "Kit 04041 necessario per cavi 5 poli."
+      "note": "Kit 04041 necessario per cavi 5 poli.",
+      "note_en": "Kit 04041 required for 5-pole cables."
     },
     "CM9": {
       "label": "CM9",
       "desc": "Cablemaster CM-9",
       "sub": "Cavo Ø 38–58mm · 24V DC",
+      "sub_en": "Cable Ø 38–58mm · 24V DC",
       "tensioni": {
         "24V c/HP": "4097-25-24",
         "24V s/HP": "4097-21-24"
       },
-      "hawse_incluso": { "4097-25-24": "04093" },
+      "hawse_incluso": {
+        "4097-25-24": "04093"
+      },
       "od_max": 58,
       "cavi_ids": [
         "150A_2awg_4c",
@@ -103,6 +112,7 @@
   "cavi": {
     "30A_3c_Y": {
       "d": "30A · 3×6mm² · Giallo",
+      "d_en": "30A · 3×6mm² · Yellow",
       "spec": "#10 AWG · 3 cond. STOW · Ø 16.9mm",
       "od": 16.9,
       "amp": 30,
@@ -118,7 +128,8 @@
         {
           "m": 20,
           "c": "SC14179-20",
-          "n": "scatola"
+          "n": "scatola",
+          "n_en": "box"
         },
         {
           "m": 25,
@@ -150,6 +161,7 @@
     },
     "50A_3c_Y": {
       "d": "50A · 3×12mm² · Giallo",
+      "d_en": "50A · 3×12mm² · Yellow",
       "spec": "#6 AWG · 3 cond. STOW · Ø 25.4mm",
       "od": 25.4,
       "amp": 50,
@@ -207,6 +219,7 @@
     },
     "50A_4c_Y": {
       "d": "50A · 4×12mm² · Giallo",
+      "d_en": "50A · 4×12mm² · Yellow",
       "spec": "#6 AWG · 4 cond. STOW · Ø 28.4mm",
       "od": 28.4,
       "amp": 50,
@@ -254,6 +267,7 @@
     },
     "50A_4c_W": {
       "d": "50A · 4×12mm² · Bianco",
+      "d_en": "50A · 4×12mm² · White",
       "spec": "#6 AWG · 4 cond. STOW · Ø 28.4mm",
       "od": 28.4,
       "amp": 50,
@@ -291,6 +305,7 @@
     },
     "63A_3c_Y": {
       "d": "63A · 3×16mm² · Giallo (EU)",
+      "d_en": "63A · 3×16mm² · Yellow (EU)",
       "spec": "#4 AWG · 3 cond. SEOOW RoHS · Ø 22.4mm",
       "od": 22.4,
       "amp": 63,
@@ -337,6 +352,7 @@
     },
     "63A_4c_Y": {
       "d": "63A · 4×16mm² · Giallo",
+      "d_en": "63A · 4×16mm² · Yellow",
       "spec": "#4 AWG · 4 cond. SEOOW · Ø 28mm",
       "od": 28,
       "amp": 63,
@@ -357,7 +373,7 @@
       "conn": "CONN_63A",
       "attrs": {
         "amp": 63,
-        "od": 28.0,
+        "od": 28,
         "poli": 4,
         "col": "Giallo",
         "mercato": [
@@ -373,6 +389,7 @@
     },
     "100A_4c_W": {
       "d": "100A · 4×35mm² · Bianco",
+      "d_en": "100A · 4×35mm² · White",
       "spec": "#2 AWG · 4 cond. STOW · Ø 35.3mm",
       "od": 35.3,
       "amp": 100,
@@ -425,6 +442,7 @@
     },
     "100A_5c_W": {
       "d": "100A · 5×35mm² · Bianco (3PH)",
+      "d_en": "100A · 5×35mm² · White (3PH)",
       "spec": "#2 AWG · 5 cond. · Ø 40.5mm",
       "od": 40.5,
       "amp": 100,
@@ -440,11 +458,13 @@
         {
           "m": 40,
           "c": "94017-Y-40",
-          "n": "giallo"
+          "n": "giallo",
+          "n_en": "yellow"
         }
       ],
       "conn": "CONN_100A_5P",
       "note": "Kit 04041 obbligatorio per CM8.",
+      "note_en": "Kit 04041 required on CM8.",
       "attrs": {
         "amp": 100,
         "od": 40.5,
@@ -465,6 +485,7 @@
     },
     "100A_3c_Y_iso": {
       "d": "100A · 3×35mm² · Giallo (IsoTrans)",
+      "d_en": "100A · 3×35mm² · Yellow (IsoTrans)",
       "spec": "#2 AWG · 3 cond. STOW · Ø 31.8mm",
       "od": 31.8,
       "amp": 100,
@@ -484,6 +505,7 @@
       ],
       "conn": "CONN_100A_4P",
       "note": "Solo per trasformatori di isolamento — NO NEUTRO.",
+      "note_en": "Isolation transformers only — NO NEUTRAL.",
       "attrs": {
         "amp": 100,
         "od": 31.8,
@@ -502,6 +524,7 @@
     },
     "150A_2awg_4c": {
       "d": "150A · 2AWG Type W · Nero",
+      "d_en": "150A · 2AWG Type W · Black",
       "spec": "2 AWG · 4 cond. Vu-Tron® · Ø 36.5mm",
       "od": 36.5,
       "amp": 150,
@@ -544,6 +567,7 @@
     },
     "177A_1-0awg_4c": {
       "d": "177A · 1/0AWG Type W · Giallo",
+      "d_en": "177A · 1/0AWG Type W · Yellow",
       "spec": "1/0 AWG · 4 cond. · Ø 45.2mm",
       "od": 45.2,
       "amp": 177,
@@ -577,6 +601,7 @@
     },
     "200A_1-0awg_4c": {
       "d": "200A · 1/0AWG Type W · Nero",
+      "d_en": "200A · 1/0AWG Type W · Black",
       "spec": "1/0 AWG · 4 cond. · Ø 45.2mm",
       "od": 45.2,
       "amp": 200,
@@ -614,17 +639,20 @@
       "spina": {
         "cod": "66817A",
         "d": "Spina maschio 30A 125V 2P+T",
+        "d_en": "Male plug 30A 125V 2P+T",
         "marca": "Hubbell",
         "cap": "66818C"
       },
       "presa_v": {
         "cod": "99411",
         "d": "Presa femmina 30A 2P+T (volante)",
+        "d_en": "Female connector 30A 2P+T (in-line)",
         "marca": "Hubbell"
       },
       "presa_f": {
         "cod": "99411",
         "d": "Inlet 30A 2P+T (pannello)",
+        "d_en": "Inlet 30A 2P+T (panel)",
         "marca": "Hubbell/Glendinning"
       },
       "attrs": {
@@ -640,22 +668,26 @@
       "spina": {
         "cod": "99408",
         "d": "Spina maschio 50A 115/230V 3P+T",
+        "d_en": "Male plug 50A 115/230V 3P+T",
         "marca": "Hubbell/Glendinning",
         "cap": "99410"
       },
       "presa_v": {
         "cod": "99413",
         "d": "Presa femmina 50A 4P (volante)",
+        "d_en": "Female connector 50A 4P (in-line)",
         "marca": "Glendinning"
       },
       "presa_f": {
         "cod": "99413",
         "d": "Inlet 50A 4P (pannello)",
+        "d_en": "Inlet 50A 4P (panel)",
         "marca": "Glendinning"
       },
       "alt_sp": {
         "cod": "66778T",
         "d": "Spina alt. 50A 2P+T (monofase)",
+        "d_en": "Alt. plug 50A 2P+T (single-phase)",
         "marca": "Hubbell",
         "cap": "66822T"
       },
@@ -674,28 +706,33 @@
       "spina": {
         "cod": "99408",
         "d": "Spina maschio 50A 115/230V 3P+T",
+        "d_en": "Male plug 50A 115/230V 3P+T",
         "marca": "Hubbell/Glendinning",
         "cap": "99410"
       },
       "presa_v": {
         "cod": "99413",
         "d": "Presa femmina 50A 4P (volante)",
+        "d_en": "Female connector 50A 4P (in-line)",
         "marca": "Glendinning"
       },
       "presa_f": {
         "cod": "99413",
         "d": "Inlet 50A 4P (pannello)",
+        "d_en": "Inlet 50A 4P (panel)",
         "marca": "Glendinning"
       },
       "alt_sp2": {
         "cod": "66787U",
         "d": "Spina alt. 63A 2P+T Hubbell (USA)",
+        "d_en": "Alt. plug 63A 2P+T Hubbell (USA)",
         "marca": "Hubbell",
         "cap": "66771C"
       },
       "alt_sp3": {
         "cod": "66790G",
         "d": "Spina alt. 63A 3P+T Hubbell (USA)",
+        "d_en": "Alt. plug 63A 3P+T Hubbell (USA)",
         "marca": "Hubbell",
         "cap": "66771C"
       },
@@ -714,22 +751,26 @@
       "spina": {
         "cod": "66787U",
         "d": "Spina maschio 63A 115/230V 1PH 2P+T",
+        "d_en": "Male plug 63A 115/230V 1PH 2P+T",
         "marca": "Hubbell",
         "cap": "66771C"
       },
       "presa_v": {
         "cod": "99439-P",
         "d": "Presa femmina 63A 3P (volante/inlet)",
+        "d_en": "Female connector 63A 3P (in-line/inlet)",
         "marca": "Glendinning"
       },
       "presa_f": {
         "cod": "99439-P",
         "d": "Inlet 63A 3P (pannello)",
+        "d_en": "Inlet 63A 3P (panel)",
         "marca": "Glendinning"
       },
       "alt_sp": {
         "cod": "66790G",
         "d": "Spina alt. 63A 3P+T (1PH/3PH)",
+        "d_en": "Alt. plug 63A 3P+T (1PH/3PH)",
         "marca": "Hubbell",
         "cap": "66771C"
       },
@@ -746,25 +787,30 @@
       "spina": {
         "cod": "99423",
         "d": "Spina maschio 100A 120/240V 3P+T (4P)",
+        "d_en": "Male plug 100A 120/240V 3P+T (4P)",
         "marca": "Glendinning"
       },
       "presa_v": {
         "cod": "99423-C",
         "d": "Presa femmina 100A 4P (volante)",
+        "d_en": "Female connector 100A 4P (in-line)",
         "marca": "Glendinning"
       },
       "presa_f": {
         "cod": "99423-INL",
         "d": "Inlet 100A 4P (pannello)",
+        "d_en": "Inlet 100A 4P (panel)",
         "marca": "Glendinning"
       },
       "alt_sp": {
         "cod": "1442A",
         "d": "Spina alt. 100A 230V 3P+T MKN (EU)",
+        "d_en": "Alt. plug 100A 230V 3P+T MKN (EU)",
         "marca": "MKN",
         "presa_v": {
           "cod": "1442A",
-          "d": "Presa MKN 100A 230V"
+          "d": "Presa MKN 100A 230V",
+          "d_en": "Connector MKN 100A 230V"
         },
         "presa_f": {
           "cod": "1442A",
@@ -786,25 +832,30 @@
       "spina": {
         "cod": "99424P",
         "d": "Spina maschio 100A 208/230V 3PH 5P",
+        "d_en": "Male plug 100A 208/230V 3PH 5P",
         "marca": "Glendinning"
       },
       "presa_v": {
         "cod": "99432",
         "d": "Presa femmina 100A 5P (volante)",
+        "d_en": "Female connector 100A 5P (in-line)",
         "marca": "Glendinning"
       },
       "presa_f": {
         "cod": "99424-B9R",
         "d": "Inlet 100A 5P (pannello)",
+        "d_en": "Inlet 100A 5P (panel)",
         "marca": "Glendinning"
       },
       "alt_sp": {
         "cod": "3374",
         "d": "Spina alt. 100A 400V 3PH MKN (EU)",
+        "d_en": "Alt. plug 100A 400V 3PH MKN (EU)",
         "marca": "MKN",
         "presa_v": {
           "cod": "99432",
-          "d": "Presa Glendinning 5P"
+          "d": "Presa Glendinning 5P",
+          "d_en": "Connector Glendinning 5P"
         },
         "presa_f": {
           "cod": "99424-B9R",
@@ -826,17 +877,20 @@
       "spina": {
         "cod": "MCH3998013",
         "d": "Spina maschio 150A 380V 3PH DS9",
+        "d_en": "Male plug 150A 380V 3PH DS9",
         "marca": "Mennekes",
         "cap": "MCH319A013"
       },
       "presa_v": {
         "cod": "99432",
         "d": "Presa femmina 100A 5P Glendinning (adattatore)",
+        "d_en": "Female connector 100A 5P Glendinning (adapter)",
         "marca": "Glendinning"
       },
       "presa_f": {
         "cod": "99424-B9R",
         "d": "Inlet 100A 5P pannello (adattatore)",
+        "d_en": "Inlet 100A 5P panel (adapter)",
         "marca": "Glendinning"
       },
       "attrs": {
@@ -852,20 +906,24 @@
       "spina": {
         "cod": "MEMR3928013",
         "d": "Spina maschio 250A 400V 3PH DS2",
+        "d_en": "Male plug 250A 400V 3PH DS2",
         "marca": "Mennekes",
         "cap": "MEMR392A913"
       },
       "presa_v": {
         "cod": "MEMR3928017",
         "d": "Presa femmina 250A 400V 3PH DS2",
+        "d_en": "Female connector 250A 400V 3PH DS2",
         "marca": "Mennekes"
       },
       "presa_f": {
         "cod": "MEMR3928017",
         "d": "Inlet 250A DS2 (pannello)",
+        "d_en": "Inlet 250A DS2 (panel)",
         "marca": "Mennekes"
       },
       "note": "Sezione frontale + impugnatura posteriore separati.",
+      "note_en": "Front section and rear handle sold separately.",
       "attrs": {
         "amp_max": 250,
         "mercato": [
@@ -878,6 +936,7 @@
   "hawse": {
     "04049-CRM": {
       "d": "Hawse Pipe inox 16/30A",
+      "d_en": "Hawse Pipe stainless 16/30A",
       "c": "04049-CRM",
       "od": 20,
       "motori": [
@@ -892,6 +951,7 @@
     },
     "04050": {
       "d": "Bocchettone CM-4/7 SS",
+      "d_en": "Deck pipe CM-4/7 SS",
       "c": "04050",
       "od": 29,
       "motori": [
@@ -922,6 +982,7 @@
     },
     "04093": {
       "d": "Kit Hawse Pipe CM8/CM9 alluminio",
+      "d_en": "Hawse Pipe kit CM8/CM9 aluminium",
       "c": "04093",
       "od": 50,
       "motori": [
@@ -929,6 +990,7 @@
         "CM9"
       ],
       "note": "Std Ø42mm / 50mm con kit 04041.",
+      "note_en": "Std Ø42mm / 50mm with kit 04041.",
       "attrs": {
         "od_max": 50,
         "motori": [
@@ -939,6 +1001,7 @@
     },
     "04097-6": {
       "d": "Hawse Pipe CM9 alluminio Ø190mm",
+      "d_en": "Hawse Pipe CM9 aluminium Ø190mm",
       "c": "04097-6",
       "od": 58,
       "motori": [
@@ -954,21 +1017,9 @@
     }
   },
   "contenitori": {
-    "85424": {
-      "d": "Contenitore 18\"×18\"",
-      "dim": "Ø 457 × H 457mm",
-      "c": "85424",
-      "motori": [
-        "CM4"
-      ],
-      "attrs": {
-        "motori": [
-          "CM4"
-        ]
-      }
-    },
     "85420": {
       "d": "Contenitore CM-4/7",
+      "d_en": "Container CM-4/7",
       "dim": "Ø 560 × H 380mm",
       "c": "85420",
       "motori": [
@@ -984,6 +1035,7 @@
     },
     "85421": {
       "d": "Contenitore CM-7 (alt.)",
+      "d_en": "Container CM-7 (alt.)",
       "dim": "Ø 560 × H 380mm",
       "c": "85421",
       "motori": [
@@ -995,8 +1047,23 @@
         ]
       }
     },
+    "85424": {
+      "d": "Contenitore 18\"×18\"",
+      "d_en": "Container 18\"×18\"",
+      "dim": "Ø 457 × H 457mm",
+      "c": "85424",
+      "motori": [
+        "CM4"
+      ],
+      "attrs": {
+        "motori": [
+          "CM4"
+        ]
+      }
+    },
     "85425": {
       "d": "Contenitore CM-8",
+      "d_en": "Container CM-8",
       "dim": "Ø 560 × H 560mm",
       "c": "85425",
       "motori": [
@@ -1010,6 +1077,7 @@
     },
     "85480": {
       "d": "Contenitore CM-8/9 grande",
+      "d_en": "Container CM-8/9 large",
       "dim": "Ø 635 × H 877mm",
       "c": "85480",
       "motori": [
@@ -1017,6 +1085,7 @@
         "CM9"
       ],
       "note": "Tagliabile a H 610mm.",
+      "note_en": "Can be cut down to H 610mm.",
       "attrs": {
         "motori": [
           "CM8",
@@ -1058,6 +1127,7 @@
       "cat": "Motore",
       "cod": "4022NOHP",
       "d": "Cablemaster CM-7 · 24V (senza HP)",
+      "d_en": "Cablemaster CM-7 · 24V (without HP)",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1072,6 +1142,7 @@
       "cat": "Motore",
       "cod": "4091NOHP",
       "d": "Cablemaster CM-8 · 24V (senza HP)",
+      "d_en": "Cablemaster CM-8 · 24V (without HP)",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1079,6 +1150,7 @@
       "cat": "Motore",
       "cod": "4097-25-24",
       "d": "Cablemaster CM-9 · 24V con HP",
+      "d_en": "Cablemaster CM-9 · 24V with HP",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1086,6 +1158,7 @@
       "cat": "Motore",
       "cod": "4097-21-24",
       "d": "Cablemaster CM-9 · 24V senza HP",
+      "d_en": "Cablemaster CM-9 · 24V without HP",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1093,6 +1166,7 @@
       "cat": "Cavo",
       "cod": "SC94004-15",
       "d": "Cavo 50A 3×12mm² Giallo · 15m",
+      "d_en": "Cable 50A 3×12mm² Yellow · 15m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1100,6 +1174,7 @@
       "cat": "Cavo",
       "cod": "SC94004-20",
       "d": "Cavo 50A 3×12mm² Giallo · 20m",
+      "d_en": "Cable 50A 3×12mm² Yellow · 20m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1107,6 +1182,7 @@
       "cat": "Cavo",
       "cod": "SC94004-25",
       "d": "Cavo 50A 3×12mm² Giallo · 25m",
+      "d_en": "Cable 50A 3×12mm² Yellow · 25m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1114,6 +1190,7 @@
       "cat": "Cavo",
       "cod": "SC94004-30",
       "d": "Cavo 50A 3×12mm² Giallo · 30m",
+      "d_en": "Cable 50A 3×12mm² Yellow · 30m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1121,6 +1198,7 @@
       "cat": "Cavo",
       "cod": "SC94004-60",
       "d": "Cavo 50A 3×12mm² Giallo · 60m",
+      "d_en": "Cable 50A 3×12mm² Yellow · 60m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1128,6 +1206,7 @@
       "cat": "Cavo",
       "cod": "SC94004-120",
       "d": "Cavo 50A 3×12mm² Giallo · 120m",
+      "d_en": "Cable 50A 3×12mm² Yellow · 120m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1135,6 +1214,7 @@
       "cat": "Cavo",
       "cod": "94005-15",
       "d": "Cavo 50A 4×12mm² Giallo · 15m",
+      "d_en": "Cable 50A 4×12mm² Yellow · 15m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1142,6 +1222,7 @@
       "cat": "Cavo",
       "cod": "SC94005",
       "d": "Cavo 50A 4×12mm² Giallo · 20m",
+      "d_en": "Cable 50A 4×12mm² Yellow · 20m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1149,6 +1230,7 @@
       "cat": "Cavo",
       "cod": "SC94005-30",
       "d": "Cavo 50A 4×12mm² Giallo · 30m",
+      "d_en": "Cable 50A 4×12mm² Yellow · 30m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1156,6 +1238,7 @@
       "cat": "Cavo",
       "cod": "SC94005-60",
       "d": "Cavo 50A 4×12mm² Giallo · 60m",
+      "d_en": "Cable 50A 4×12mm² Yellow · 60m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1163,6 +1246,7 @@
       "cat": "Cavo",
       "cod": "SC94007-20",
       "d": "Cavo 50A 4×12mm² Bianco · 20m",
+      "d_en": "Cable 50A 4×12mm² White · 20m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1170,6 +1254,7 @@
       "cat": "Cavo",
       "cod": "SC94008-25",
       "d": "Cavo 50A 4×12mm² Bianco · 25m",
+      "d_en": "Cable 50A 4×12mm² White · 25m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1177,6 +1262,7 @@
       "cat": "Cavo",
       "cod": "94031Y-20",
       "d": "Cavo 63A 3×16mm² Giallo EU · 20m",
+      "d_en": "Cable 63A 3×16mm² Yellow EU · 20m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1184,6 +1270,7 @@
       "cat": "Cavo",
       "cod": "94031Y-40",
       "d": "Cavo 63A 3×16mm² Giallo EU · 40m",
+      "d_en": "Cable 63A 3×16mm² Yellow EU · 40m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1191,6 +1278,7 @@
       "cat": "Cavo",
       "cod": "94031Y-60",
       "d": "Cavo 63A 3×16mm² Giallo EU · 60m",
+      "d_en": "Cable 63A 3×16mm² Yellow EU · 60m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1198,6 +1286,7 @@
       "cat": "Cavo",
       "cod": "94031Y-80",
       "d": "Cavo 63A 3×16mm² Giallo EU · 80m",
+      "d_en": "Cable 63A 3×16mm² Yellow EU · 80m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1205,6 +1294,7 @@
       "cat": "Cavo",
       "cod": "69598G-20",
       "d": "Cavo 63A 4×16mm² Giallo · 20m",
+      "d_en": "Cable 63A 4×16mm² Yellow · 20m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1212,6 +1302,7 @@
       "cat": "Cavo",
       "cod": "94013-20MT",
       "d": "Cavo 100A 3×35mm² IsoTrans · 20m",
+      "d_en": "Cable 100A 3×35mm² IsoTrans · 20m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1219,6 +1310,7 @@
       "cat": "Cavo",
       "cod": "94014-W-20",
       "d": "Cavo 100A 4×35mm² Bianco · 20m",
+      "d_en": "Cable 100A 4×35mm² White · 20m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1226,6 +1318,7 @@
       "cat": "Cavo",
       "cod": "94014-W-25",
       "d": "Cavo 100A 4×35mm² Bianco · 25m",
+      "d_en": "Cable 100A 4×35mm² White · 25m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1233,6 +1326,7 @@
       "cat": "Cavo",
       "cod": "94014-W-30",
       "d": "Cavo 100A 4×35mm² Bianco · 30m",
+      "d_en": "Cable 100A 4×35mm² White · 30m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1240,6 +1334,7 @@
       "cat": "Cavo",
       "cod": "94014-W-35",
       "d": "Cavo 100A 4×35mm² Bianco · 35m",
+      "d_en": "Cable 100A 4×35mm² White · 35m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1247,6 +1342,7 @@
       "cat": "Cavo",
       "cod": "94014-W-45",
       "d": "Cavo 100A 4×35mm² Bianco · 45m",
+      "d_en": "Cable 100A 4×35mm² White · 45m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1254,6 +1350,7 @@
       "cat": "Cavo",
       "cod": "SC37110",
       "d": "Cavo 100A 5×35mm² Bianco 3PH · 20m",
+      "d_en": "Cable 100A 5×35mm² White 3PH · 20m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1261,6 +1358,7 @@
       "cat": "Cavo",
       "cod": "94017-Y-40",
       "d": "Cavo 100A 5P Giallo · 40m",
+      "d_en": "Cable 100A 5P Yellow · 40m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1268,6 +1366,7 @@
       "cat": "Cavo",
       "cod": "81664-25",
       "d": "Cavo 150A 2AWG Type W · 25m",
+      "d_en": "Cable 150A 2AWG Type W · 25m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1275,6 +1374,7 @@
       "cat": "Cavo",
       "cod": "81664-30",
       "d": "Cavo 150A 2AWG Type W · 30m",
+      "d_en": "Cable 150A 2AWG Type W · 30m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1282,6 +1382,7 @@
       "cat": "Cavo",
       "cod": "81664-60",
       "d": "Cavo 150A 2AWG Type W · 60m",
+      "d_en": "Cable 150A 2AWG Type W · 60m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1289,6 +1390,7 @@
       "cat": "Cavo",
       "cod": "SC81374-30",
       "d": "Cavo 177A 1/0AWG Type W · 30m",
+      "d_en": "Cable 177A 1/0AWG Type W · 30m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1296,6 +1398,7 @@
       "cat": "Cavo",
       "cod": "81384-20",
       "d": "Cavo 200A 1/0AWG Type W · 20m",
+      "d_en": "Cable 200A 1/0AWG Type W · 20m",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1303,6 +1406,7 @@
       "cat": "Spina",
       "cod": "66817A",
       "d": "Spina 30A 125V 2P+T Hubbell",
+      "d_en": "Plug 30A 125V 2P+T Hubbell",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1310,6 +1414,7 @@
       "cat": "Spina",
       "cod": "66818C",
       "d": "Cappuccio spina 30A Hubbell",
+      "d_en": "Plug cap 30A Hubbell",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1317,6 +1422,7 @@
       "cat": "Spina",
       "cod": "66778T",
       "d": "Spina 50A 115/230V 2P+T Hubbell",
+      "d_en": "Plug 50A 115/230V 2P+T Hubbell",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1324,6 +1430,7 @@
       "cat": "Spina",
       "cod": "66822T",
       "d": "Cappuccio 50A 2P+T",
+      "d_en": "Cap 50A 2P+T",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1331,6 +1438,7 @@
       "cat": "Spina",
       "cod": "99408",
       "d": "Spina 50A 115/230V 3P+T Hubbell/Glendinning",
+      "d_en": "Plug 50A 115/230V 3P+T Hubbell/Glendinning",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1338,6 +1446,7 @@
       "cat": "Spina",
       "cod": "99410",
       "d": "Cappuccio 50A 3P+T",
+      "d_en": "Cap 50A 3P+T",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1345,6 +1454,7 @@
       "cat": "Spina",
       "cod": "66787U",
       "d": "Spina 63A 115/230V 1PH 2P+T Hubbell",
+      "d_en": "Plug 63A 115/230V 1PH 2P+T Hubbell",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1352,6 +1462,7 @@
       "cat": "Spina",
       "cod": "66790G",
       "d": "Spina 63A 115/230V 3P+T Hubbell",
+      "d_en": "Plug 63A 115/230V 3P+T Hubbell",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1359,6 +1470,7 @@
       "cat": "Spina",
       "cod": "66771C",
       "d": "Cappuccio 63A Hubbell",
+      "d_en": "Cap 63A Hubbell",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1366,6 +1478,7 @@
       "cat": "Spina",
       "cod": "99437",
       "d": "Spina 32A 2P+T EU",
+      "d_en": "Plug 32A 2P+T EU",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1373,6 +1486,7 @@
       "cat": "Spina",
       "cod": "99423",
       "d": "Spina 100A 120/240V 3P+T Glendinning (4P)",
+      "d_en": "Plug 100A 120/240V 3P+T Glendinning (4P)",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1380,6 +1494,7 @@
       "cat": "Spina",
       "cod": "99424P",
       "d": "Spina 100A 208/230V 3PH 5P Glendinning",
+      "d_en": "Plug 100A 208/230V 3PH 5P Glendinning",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1387,6 +1502,7 @@
       "cat": "Spina",
       "cod": "1442A",
       "d": "Spina 100A 230V 3P+T MKN · EU",
+      "d_en": "Plug 100A 230V 3P+T MKN · EU",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1394,6 +1510,7 @@
       "cat": "Spina",
       "cod": "3374",
       "d": "Spina 100A 400V 3PH 3P+T MKN · EU",
+      "d_en": "Plug 100A 400V 3PH 3P+T MKN · EU",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1401,6 +1518,7 @@
       "cat": "Spina",
       "cod": "MCH3998013",
       "d": "Spina 150A DS9 380V 3PH Mennekes",
+      "d_en": "Plug 150A DS9 380V 3PH Mennekes",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1415,6 +1533,7 @@
       "cat": "Spina",
       "cod": "MEMR3928013",
       "d": "Spina 250A DS2 400V 3PH Mennekes",
+      "d_en": "Plug 250A DS2 400V 3PH Mennekes",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1436,6 +1555,7 @@
       "cat": "Inlet/Presa",
       "cod": "99413",
       "d": "Presa/Inlet 50A 4P Glendinning",
+      "d_en": "Connector/Inlet 50A 4P Glendinning",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1443,6 +1563,7 @@
       "cat": "Inlet/Presa",
       "cod": "99439-P",
       "d": "Presa 63A 3P EU Glendinning",
+      "d_en": "Connector 63A 3P EU Glendinning",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1450,6 +1571,7 @@
       "cat": "Inlet/Presa",
       "cod": "99423-C",
       "d": "Presa femmina 100A 4P Glendinning",
+      "d_en": "Female connector 100A 4P Glendinning",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1457,6 +1579,7 @@
       "cat": "Inlet/Presa",
       "cod": "99423-INL",
       "d": "Inlet 100A 4P pannello",
+      "d_en": "Inlet 100A 4P panel",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1464,6 +1587,7 @@
       "cat": "Inlet/Presa",
       "cod": "99432",
       "d": "Presa femmina 100A 5P Glendinning",
+      "d_en": "Female connector 100A 5P Glendinning",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1471,6 +1595,7 @@
       "cat": "Inlet/Presa",
       "cod": "99424-B9R",
       "d": "Inlet 100A 5P pannello",
+      "d_en": "Inlet 100A 5P panel",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1478,6 +1603,7 @@
       "cat": "Inlet/Presa",
       "cod": "MEMR3928017",
       "d": "Presa/Inlet 250A DS2 Mennekes 3P+T+N",
+      "d_en": "Connector/Inlet 250A DS2 Mennekes 3P+T+N",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1485,6 +1611,7 @@
       "cat": "Hawse",
       "cod": "04049-CRM",
       "d": "Hawse Pipe inox 16/30A",
+      "d_en": "Hawse Pipe stainless 16/30A",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1492,6 +1619,7 @@
       "cat": "Hawse",
       "cod": "04050",
       "d": "Bocchettone CM-4/7 SS",
+      "d_en": "Deck pipe CM-4/7 SS",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1506,6 +1634,7 @@
       "cat": "Hawse",
       "cod": "04093",
       "d": "Hawse Pipe CM8/CM9 alluminio",
+      "d_en": "Hawse Pipe CM8/CM9 aluminium",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1520,6 +1649,7 @@
       "cat": "Contenitore",
       "cod": "85424",
       "d": "Contenitore 18\"×18\" · Ø457×H457mm",
+      "d_en": "Container 18\"×18\" · Ø457×H457mm",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1527,6 +1657,7 @@
       "cat": "Contenitore",
       "cod": "85420",
       "d": "Contenitore CM-4/7 · Ø560×H380mm",
+      "d_en": "Container CM-4/7 · Ø560×H380mm",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1534,6 +1665,7 @@
       "cat": "Contenitore",
       "cod": "85421",
       "d": "Contenitore CM-7 alt. · Ø560×H380mm",
+      "d_en": "Container CM-7 alt. · Ø560×H380mm",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1541,6 +1673,7 @@
       "cat": "Contenitore",
       "cod": "85425",
       "d": "Contenitore CM-8 · Ø560×H560mm",
+      "d_en": "Container CM-8 · Ø560×H560mm",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1548,6 +1681,7 @@
       "cat": "Contenitore",
       "cod": "85480",
       "d": "Contenitore CM-8/9 grande · Ø635×H877mm",
+      "d_en": "Container CM-8/9 large · Ø635×H877mm",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1555,6 +1689,7 @@
       "cat": "Accessorio",
       "cod": "04041",
       "d": "Kit conversione rulli CM-8 per cavo 5 poli",
+      "d_en": "CM-8 roller conversion kit for 5-pole cable",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1569,6 +1704,7 @@
       "cat": "Accessorio",
       "cod": "04043",
       "d": "Kit prolunga orizzontale CM-7",
+      "d_en": "Kit prolunga horizontal CM-7",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1576,6 +1712,7 @@
       "cat": "Accessorio",
       "cod": "04044",
       "d": "Kit prolunga verticale CM-7/CM8",
+      "d_en": "Kit prolunga vertical CM-7/CM8",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1632,6 +1769,7 @@
       "cat": "Guida rulli",
       "cod": "4075-30-18",
       "d": "Guida rulli 30A 18\"",
+      "d_en": "Roller guide 30A 18\"",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1639,6 +1777,7 @@
       "cat": "Guida rulli",
       "cod": "4075-50-18",
       "d": "Guida rulli 50A 18\"",
+      "d_en": "Roller guide 50A 18\"",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1646,6 +1785,7 @@
       "cat": "Guida rulli",
       "cod": "4075-50-36",
       "d": "Guida rulli 50A 36\"",
+      "d_en": "Roller guide 50A 36\"",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1653,6 +1793,7 @@
       "cat": "Guida rulli",
       "cod": "4075-50-36H",
       "d": "Guida rulli 50A 36\" orizzontale",
+      "d_en": "Roller guide 50A 36\" horizontal",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1660,6 +1801,7 @@
       "cat": "Guida rulli",
       "cod": "4075-50-36V",
       "d": "Guida rulli 50A 36\" verticale",
+      "d_en": "Roller guide 50A 36\" vertical",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1667,6 +1809,7 @@
       "cat": "Guida rulli",
       "cod": "4075-50-60",
       "d": "Guida rulli 50A 60\"",
+      "d_en": "Roller guide 50A 60\"",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1674,6 +1817,7 @@
       "cat": "Guida rulli",
       "cod": "4075-50-66",
       "d": "Guida rulli 50A 66\"",
+      "d_en": "Roller guide 50A 66\"",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1681,6 +1825,7 @@
       "cat": "Controllo",
       "cod": "04155",
       "d": "Kit radiocomando 12/24V — 1 rx + 2 tx",
+      "d_en": "Remote control kit 12/24V — 1 rx + 2 tx",
       "attivo": true,
       "sostituito_da": null
     },
@@ -1718,6 +1863,7 @@
       "id": "p1",
       "name": "CM4 · 30A · USA · 12V · 15m",
       "desc": "Kit compatto 30A monofase USA.",
+      "desc_en": "Compact 30A single-phase USA kit.",
       "tags": [
         "CM4",
         "30A",
@@ -1735,18 +1881,21 @@
           "cat": "Cavo",
           "cod": "SC94004-15",
           "d": "Cavo 30A 3×6mm² Giallo · 15m",
+          "d_en": "Cable 30A 3×6mm² Yellow · 15m",
           "qty": 1
         },
         {
           "cat": "Spina",
           "cod": "66817A",
           "d": "Spina 30A 125V 2P+T · Hubbell",
+          "d_en": "Plug 30A 125V 2P+T · Hubbell",
           "qty": 1
         },
         {
           "cat": "Cappuccio",
           "cod": "66818C",
           "d": "Cappuccio 30A Hubbell",
+          "d_en": "Cap 30A Hubbell",
           "qty": 1
         },
         {
@@ -1759,12 +1908,14 @@
           "cat": "Hawse Pipe",
           "cod": "04050",
           "d": "Bocchettone CM-4/7 SS",
+          "d_en": "Deck pipe CM-4/7 SS",
           "qty": 1
         },
         {
           "cat": "Contenitore",
           "cod": "85424",
           "d": "Contenitore 18\"×18\"",
+          "d_en": "Container 18\"×18\"",
           "qty": 1
         }
       ]
@@ -1773,6 +1924,7 @@
       "id": "p2",
       "name": "CM7 · 50A · USA · 24V · 20m",
       "desc": "Kit CM7 50A trifase USA.",
+      "desc_en": "CM7 50A three-phase USA kit.",
       "tags": [
         "CM7",
         "50A",
@@ -1790,18 +1942,21 @@
           "cat": "Cavo",
           "cod": "SC94004-20",
           "d": "Cavo 50A 3×12mm² Giallo · 20m",
+          "d_en": "Cable 50A 3×12mm² Yellow · 20m",
           "qty": 1
         },
         {
           "cat": "Spina",
           "cod": "99408",
           "d": "Spina 50A 115/230V 3P+T Hubbell",
+          "d_en": "Plug 50A 115/230V 3P+T Hubbell",
           "qty": 1
         },
         {
           "cat": "Cappuccio",
           "cod": "99410",
           "d": "Cappuccio 50A 3P",
+          "d_en": "Cap 50A 3P",
           "qty": 1
         },
         {
@@ -1820,6 +1975,7 @@
           "cat": "Contenitore",
           "cod": "85420",
           "d": "Contenitore CM-7 · Ø560×H380mm",
+          "d_en": "Container CM-7 · Ø560×H380mm",
           "qty": 1
         }
       ]
@@ -1828,6 +1984,7 @@
       "id": "p3",
       "name": "CM7 · 63A · EU · 24V · 20m",
       "desc": "Kit CM7 63A EU — cavo SEOOW RoHS.",
+      "desc_en": "CM7 63A EU kit — SEOOW RoHS cable.",
       "tags": [
         "CM7",
         "63A",
@@ -1845,18 +2002,21 @@
           "cat": "Cavo",
           "cod": "94031Y-20",
           "d": "Cavo 63A 3×16mm² Giallo EU · 20m",
+          "d_en": "Cable 63A 3×16mm² Yellow EU · 20m",
           "qty": 1
         },
         {
           "cat": "Spina",
           "cod": "66787U",
           "d": "Spina 63A 115/230V 1PH 2P+T Hubbell",
+          "d_en": "Plug 63A 115/230V 1PH 2P+T Hubbell",
           "qty": 1
         },
         {
           "cat": "Cappuccio",
           "cod": "66771C",
           "d": "Cappuccio 63A Hubbell",
+          "d_en": "Cap 63A Hubbell",
           "qty": 1
         },
         {
@@ -1875,6 +2035,7 @@
           "cat": "Contenitore",
           "cod": "85420",
           "d": "Contenitore CM-7 · Ø560×H380mm",
+          "d_en": "Container CM-7 · Ø560×H380mm",
           "qty": 1
         },
         {
@@ -1889,6 +2050,7 @@
       "id": "p4",
       "name": "CM8 · 100A · USA · 24V · 25m",
       "desc": "Kit CM8 100A monofase USA.",
+      "desc_en": "CM8 100A single-phase USA kit.",
       "tags": [
         "CM8",
         "100A",
@@ -1906,30 +2068,35 @@
           "cat": "Cavo",
           "cod": "94014-W-25",
           "d": "Cavo 100A 4×35mm² Bianco · 25m",
+          "d_en": "Cable 100A 4×35mm² White · 25m",
           "qty": 1
         },
         {
           "cat": "Spina",
           "cod": "99423",
           "d": "Spina 100A 120/240V 3P+T Glendinning",
+          "d_en": "Plug 100A 120/240V 3P+T Glendinning",
           "qty": 1
         },
         {
           "cat": "Inlet bordo",
           "cod": "99423-C",
           "d": "Presa 100A 4P femmina Glendinning",
+          "d_en": "Female connector 100A 4P Glendinning",
           "qty": 1
         },
         {
           "cat": "Hawse Pipe",
           "cod": "04093",
           "d": "Kit Hawse Pipe CM8/CM9 alluminio",
+          "d_en": "Hawse Pipe kit CM8/CM9 aluminium",
           "qty": 1
         },
         {
           "cat": "Contenitore",
           "cod": "85425",
           "d": "Contenitore CM-8 · Ø560×H560mm",
+          "d_en": "Container CM-8 · Ø560×H560mm",
           "qty": 1
         },
         {
@@ -1944,6 +2111,7 @@
       "id": "p5",
       "name": "CM8 · 100A · EU · 24V · 5P · 20m",
       "desc": "Kit CM8 100A trifase EU 400V — 5 poli.",
+      "desc_en": "CM8 100A three-phase EU 400V kit — 5-pole.",
       "tags": [
         "CM8",
         "100A",
@@ -1962,36 +2130,42 @@
           "cat": "Cavo",
           "cod": "SC37110",
           "d": "Cavo 100A 5×35mm² Bianco · 20m",
+          "d_en": "Cable 100A 5×35mm² White · 20m",
           "qty": 1
         },
         {
           "cat": "Kit rulli 5P",
           "cod": "04041",
           "d": "Conversione rulli CM-8 per 5 poli",
+          "d_en": "CM-8 roller conversion for 5-pole cable",
           "qty": 1
         },
         {
           "cat": "Spina",
           "cod": "3374",
           "d": "Spina 100A 400V 3PH 3P+T MKN",
+          "d_en": "Plug 100A 400V 3PH 3P+T MKN",
           "qty": 1
         },
         {
           "cat": "Inlet bordo",
           "cod": "99432",
           "d": "Presa 100A 5P femmina Glendinning",
+          "d_en": "Female connector 100A 5P Glendinning",
           "qty": 1
         },
         {
           "cat": "Hawse Pipe",
           "cod": "04093",
           "d": "Kit Hawse Pipe CM8/CM9 alluminio",
+          "d_en": "Hawse Pipe kit CM8/CM9 aluminium",
           "qty": 1
         },
         {
           "cat": "Contenitore",
           "cod": "85480",
           "d": "Contenitore CM-8/9 grande",
+          "d_en": "Container CM-8/9 large",
           "qty": 1
         }
       ]
@@ -2000,6 +2174,7 @@
       "id": "p6",
       "name": "CM9 · 177A · 24V · 30m",
       "desc": "Kit CM9 alta corrente — Coleman Type W.",
+      "desc_en": "CM9 high-current kit — Coleman Type W.",
       "tags": [
         "CM9",
         "177A",
@@ -2010,18 +2185,21 @@
           "cat": "Avvolgicavo",
           "cod": "4097-25-24",
           "d": "Cablemaster CM-9 · 24V con HP",
+          "d_en": "Cablemaster CM-9 · 24V with HP",
           "qty": 1
         },
         {
           "cat": "Cavo",
           "cod": "SC81374-30",
           "d": "Cavo 177A 1/0AWG Type W · 30m",
+          "d_en": "Cable 177A 1/0AWG Type W · 30m",
           "qty": 1
         },
         {
           "cat": "Spina",
           "cod": "MCH3998013",
           "d": "Spina 150A DS9 380V 3PH Mennekes",
+          "d_en": "Plug 150A DS9 380V 3PH Mennekes",
           "qty": 1
         },
         {
@@ -2034,18 +2212,21 @@
           "cat": "Inlet bordo",
           "cod": "99432",
           "d": "Presa 100A 5P femmina Glendinning",
+          "d_en": "Female connector 100A 5P Glendinning",
           "qty": 1
         },
         {
           "cat": "Hawse Pipe",
           "cod": "04097-6",
           "d": "Hawse Pipe CM9 alluminio Ø190mm",
+          "d_en": "Hawse Pipe CM9 aluminium Ø190mm",
           "qty": 1
         },
         {
           "cat": "Contenitore",
           "cod": "85480",
           "d": "Contenitore CM-8/9 grande",
+          "d_en": "Container CM-8/9 large",
           "qty": 1
         }
       ]
