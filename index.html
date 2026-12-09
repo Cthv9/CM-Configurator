@@ -340,6 +340,18 @@ tbody tr:hover td{background:#F4F2EE}
 <div id="content"></div>
 </div>
 
+<div class="overlay" id="pin-modal" style="display:none" onclick="if(event.target===this)chiudiPin()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pin-title" style="max-width:320px">
+    <div class="modal-title" id="pin-title">Admin</div>
+    <div class="field"><label for="pin-in">PIN</label><input id="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8"
+      onkeydown="if(event.key==='Enter'){event.preventDefault();provaPin();}else if(event.key==='Escape')chiudiPin();"></div>
+    <div id="pin-err" style="color:var(--red);font-size:.75rem;min-height:1.2em"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="chiudiPin()">Annulla</button>
+      <button class="btn-save" onclick="provaPin()">Entra</button>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="save-modal" style="display:none">
   <div class="modal">
     <div class="modal-title" id="sm-title">Salva come Kit</div>
@@ -1336,7 +1348,32 @@ document.querySelector('.hb').addEventListener('click',()=>{
   if(_admClicks>=3){_admClicks=0;openAdmin();}
 });
 
+// PIN del pannello admin: un freno contro le aperture per sbaglio, non una protezione (sta nel codice della pagina).
+const PIN_ADMIN='2085';
+let _admPinTab=null, _admSbloccatoQui=false;
+/** Sbloccato una volta, resta aperto finché la scheda del browser resta aperta. */
+const adminSbloccato=()=>{try{if(sessionStorage.getItem('cm_admin')==='1')return true;}catch{}return _admSbloccatoQui;};
+function chiediPin(tab){
+  _admPinTab=tab;
+  document.getElementById('pin-err').textContent='';
+  const c=document.getElementById('pin-in'); c.value='';
+  document.getElementById('pin-modal').style.display='flex';
+  setTimeout(()=>c.focus(),30);
+}
+function chiudiPin(){document.getElementById('pin-modal').style.display='none';}
+function provaPin(){
+  const c=document.getElementById('pin-in');
+  if(c.value!==PIN_ADMIN){
+    document.getElementById('pin-err').textContent='PIN errato.';
+    c.value=''; c.focus(); return;
+  }
+  _admSbloccatoQui=true;
+  try{sessionStorage.setItem('cm_admin','1');}catch{}
+  chiudiPin();
+  openAdmin(_admPinTab);
+}
 function openAdmin(tab){
+  if(!adminSbloccato()) return chiediPin(tab);
   // deep-copy del catalogo in memoria per editing locale
   // Copia del catalogo com'è nel file: articoli disattivati compresi e senza i campi alias di hydrate().
   _admCat=window._catRaw?JSON.parse(JSON.stringify(window._catRaw)):JSON.parse(JSON.stringify({

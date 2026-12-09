@@ -42,7 +42,7 @@ Strumento interno per comporre distinte materiali (BOM) per sistemi Cablemaster.
 
 Il modo normale è usare il pannello admin:
 
-1. n/a
+1. Apri il pannello admin: **3 clic veloci sul logo** in alto, poi il **PIN `2085`**. Resta sbloccato finché la scheda del browser resta aperta. Il PIN evita solo le aperture per sbaglio: sta nel codice della pagina (`PIN_ADMIN` in `index.html`) e il repository è pubblico, quindi non è una protezione; a proteggere il catalogo pubblicato sono il token GitHub e l'approvazione della pull request.
 2. Modifica articoli inline (descrizione italiana e inglese), oppure importa un CSV (colonne: `Codice, Descrizione, Categoria`, facoltativa `Descrizione EN`; separatore `;` o `,`). Se un CSV cambia la descrizione italiana senza portare quella inglese, l'app segnala i codici la cui traduzione va rivista.
 3. Controlla la scheda **Modifiche** (cosa è cambiato rispetto ai file pubblicati) e la scheda **Controllo**
 4. Scheda **Pubblica**:
