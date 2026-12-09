@@ -1,6 +1,6 @@
 // Cablemaster PWA — Service Worker
 // ⚠ Incrementa CACHE_NAME ad ogni deploy che modifica catalog.json o rules.json
-const CACHE_NAME = 'cablemaster-pwa-v7';
+const CACHE_NAME = 'cablemaster-pwa-v8';
 
 const CORE_ASSETS = [
   './',

@@ -14,7 +14,7 @@ Strumento interno per comporre distinte materiali (BOM) per sistemi Cablemaster.
 
 **Catalogo** — ricerca libera su tutti gli articoli. Aggiunge direttamente alla BOM aperta.
 
-**Lingua** — italiano o inglese, con i pulsanti IT/EN in alto; al primo avvio segue la lingua del browser e poi ricorda la scelta. Cambiando lingua le righe già in distinta restano com'erano (possono essere state modificate a mano); i suggerimenti si aggiornano. Il pannello admin resta in italiano.
+**Lingua** — per ora l'app è solo in italiano (`LINGUA_FISSA = 'it'` in `index.html`). L'inglese è pronto: con `LINGUA_FISSA = null` compaiono i pulsanti IT/EN in alto; al primo avvio l'app segue la lingua del browser e poi ricorda la scelta. Cambiando lingua le righe già in distinta restano com'erano (possono essere state modificate a mano); i suggerimenti si aggiornano. Il pannello admin resta in italiano.
 
 **Esportazione** — CSV con separatore `;` (si apre direttamente in Excel con impostazioni italiane) oppure file Excel `.xlsx`, con le intestazioni nella lingua scelta. L'import di kit da CSV riconosce le intestazioni in italiano o in inglese e separatore `;` o `,`.
 

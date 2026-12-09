@@ -33,6 +33,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;border-bo
 .lang button{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;padding:4px 9px;border:1px solid var(--brd);background:var(--srf);color:var(--mut);border-radius:3px;cursor:pointer}
 .lang button.on{background:var(--txt);border-color:var(--txt);color:#fff}
 .hr .lang{display:flex;justify-content:flex-end}
+.lang[hidden]{display:none!important}
 
 /* HOME NAV */
 #home-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:22px 0 0}
@@ -394,7 +395,9 @@ let RULES = {};
 // ═══════════════════════════════════════════════════════════════
 // LINGUA (IT/EN)
 // ═══════════════════════════════════════════════════════════════
-let LANG=(()=>{try{const l=localStorage.getItem('cm_lingua');if(l==='it'||l==='en')return l;}catch{}return (navigator.language||'it').toLowerCase().startsWith('it')?'it':'en';})();
+// Lingua fissa: con 'it' l'app è solo in italiano e i pulsanti IT/EN sono nascosti; null li riattiva.
+const LINGUA_FISSA='it';
+let LANG=LINGUA_FISSA||(()=>{try{const l=localStorage.getItem('cm_lingua');if(l==='it'||l==='en')return l;}catch{}return (navigator.language||'it').toLowerCase().startsWith('it')?'it':'en';})();
 const T=(it,en)=>LANG==='en'?en:it;
 /** Testo dei dati: stringa, oppure {it,en}; in inglese si usa en se c'è. */
 const TT=o=>o&&typeof o==='object'?(o[LANG]??o.it??''):(o??'');
@@ -404,6 +407,7 @@ const L=(o,k)=>(LANG==='en'&&o?.[k+'_en'])||o?.[k]||'';
 const CAT_EN={'Tutto':'All','Motore':'Motor','Cavo':'Cable','Spina':'Plug','Inlet/Presa':'Inlet/Connector','Hawse':'Hawse','Contenitore':'Container','Accessorio':'Accessory','Guida rulli':'Roller guide','Controllo':'Control','Pipe/Tubo':'Pipe/Tube','Avvolgicavo':'Cable reel','Cappuccio':'Cap','Presa':'Connector','Articolo':'Item','Inlet bordo':'Boat inlet','Radiocomando':'Remote control','Kit rulli 5P':'5P roller kit','Impugnatura spina':'Plug handle'};
 const catLabel=c=>LANG==='en'?(CAT_EN[c]||c):c;
 function setLang(l){
+  if(LINGUA_FISSA) return;
   LANG=l==='en'?'en':'it';
   try{localStorage.setItem('cm_lingua',LANG);}catch{}
   testiFissi();
@@ -418,6 +422,7 @@ function setLang(l){
 /** Testi della pagina fuori dai render (testata, finestra «Salva come Kit», barra della lista). */
 function testiFissi(){
   document.documentElement.lang=LANG;
+  document.querySelectorAll('.lang').forEach(e=>e.hidden=!!LINGUA_FISSA);
   document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
   const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   set('sm-title',T('Salva come Kit','Save as kit'));
