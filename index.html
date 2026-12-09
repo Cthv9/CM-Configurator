@@ -368,6 +368,7 @@ tbody tr:hover td{background:#F4F2EE}
     <button class="adm-tab" data-tab="regole" onclick="admTab('regole',this)">📐 Regole</button>
     <button class="adm-tab" data-tab="modifiche" onclick="admTab('modifiche',this)">✎ Modifiche</button>
     <button class="adm-tab" data-tab="controllo" onclick="admTab('controllo',this)">✓ Controllo</button>
+    <button class="adm-tab" data-tab="pubblica" onclick="admTab('pubblica',this)">⇪ Pubblica</button>
   </div>
   <div class="adm-body" id="adm-body"></div>
   <div class="adm-export-bar" id="adm-export-bar">
@@ -384,6 +385,7 @@ tbody tr:hover td{background:#F4F2EE}
 
 <script src="./regole.js"></script>
 <script src="./modifiche.js"></script>
+<script src="./github.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 // DATABASE
@@ -1364,10 +1366,11 @@ function admTab(tab, btn){
   document.querySelectorAll('.adm-tab').forEach(b=>b.classList.remove('on'));
   if(btn) btn.classList.add('on');
   document.getElementById('adm-export-bar').style.display=
-    (tab==='editor'||tab==='modifiche'||tab==='controllo')?'flex':'none';
+    (tab==='editor'||tab==='modifiche'||tab==='controllo'||tab==='pubblica')?'flex':'none';
   if(tab==='editor')       admRenderEditor();
   else if(tab==='modifiche') admRenderModifiche();
   else if(tab==='controllo') admRenderControllo();
+  else if(tab==='pubblica') admRenderPubblica();
   else if(tab==='import')  admRenderImport();
   else if(tab==='audit')   admRenderAudit();
   else if(tab==='regole')  admRenderRegole();
@@ -1985,47 +1988,125 @@ function admAddArticolo(path){
 }
 
 
+// ── FILE DA PUBBLICARE ─────────────────────────────────────────
+const oggiISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+/** _meta con la versione successiva (ultimo numero + 1) e la data di oggi. */
+function metaNuova(meta,iniziale){
+  const parti=String(meta?.version||iniziale).split('.');
+  parti[parti.length-1]=String((parseInt(parti[parti.length-1])||0)+1);
+  return {...meta,version:parti.join('.'),updated:oggiISO()};
+}
+function fileCatalogo(){
+  const out=clona(_admCat);
+  out._meta=metaNuova(out._meta,'2026.1');
+  // La memoria dei codici cambiati serve solo alla bozza: nel file pubblicato non va.
+  delete out._meta.rinominati;
+  return JSON.stringify(out,null,2);
+}
+function fileRegole(){
+  const out=clona(_admRules);
+  out._meta=metaNuova(out._meta,'2026.0');
+  return JSON.stringify(out,null,2);
+}
+/** sw.js con CACHE_NAME successivo, così i dispositivi scaricano i file nuovi; null se non si riconosce. */
+function swNuovo(testo){
+  const m=/(CACHE_NAME\s*=\s*['"][^'"]*?-v)(\d+)(['"])/.exec(testo||'');
+  return m?testo.replace(m[0],`${m[1]}${Number(m[2])+1}${m[3]}`):null;
+}
+
+// ── PUBBLICA ───────────────────────────────────────────────────
+let _admInvio=false, _admEsito=null;
+const leggiLSJ=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}};
+let _admTokenSessione='';
+/** Repository, ramo e token: proposti dall'indirizzo del sito (proprietario.github.io/repository). */
+function confGitHub(){
+  const g=leggiLSJ('cm_github')||{};
+  let repo=g.repo||'';
+  if(!repo&&/\.github\.io$/.test(location.hostname)){
+    const nome=location.pathname.split('/').filter(Boolean)[0];
+    if(nome) repo=`${location.hostname.split('.')[0]}/${nome}`;
+  }
+  return {repo, base:g.base||'main', token:g.token||_admTokenSessione, ricorda:g.ricorda!==false};
+}
+function salvaConfGitHub(campo,valore){
+  const g={...confGitHub(),[campo]:valore};
+  _admTokenSessione=g.token;
+  const salva={repo:g.repo,base:g.base,ricorda:g.ricorda};
+  if(g.ricorda) salva.token=g.token;
+  try{localStorage.setItem('cm_github',JSON.stringify(salva));}catch{}
+}
+function admRenderPubblica(){
+  const voci=admVoci();
+  const {errori}=Modifiche.valida(_admCat,_admRules,Regole);
+  const g=confGitHub();
+  const ultima=leggiLSJ('cm_ultima_pr');
+  const gia=voci.length&&ultima?.impronta===JSON.stringify(voci);
+  const blocco=errori.length
+    ?`<div class="info r">${errori.length} errori da correggere prima di pubblicare: vedi la scheda Controllo.</div>`
+    :!voci.length?`<div class="info gn">✓ Nessuna modifica da pubblicare.</div>`:'';
+  const esito=_admEsito?`<div class="info ${_admEsito.ok?'gn':'r'}"><span>${_admEsito.html}</span></div>`
+    :gia?`<div class="info gn"><span>Queste modifiche sono già nella pull request <a href="${esc(ultima.url)}" target="_blank" rel="noopener">#${esc(ultima.numero)}</a>.</span></div>`:'';
+  const campo=(k,etichetta,attr='')=>`<label style="display:block;font-size:.72rem;color:var(--mut);margin-bottom:8px">${etichetta}
+    <input class="adm-edit" style="display:block;width:100%;max-width:420px;margin-top:3px" ${attr} value="${esc(g[k]||'')}" autocomplete="off" spellcheck="false"
+      onchange="salvaConfGitHub('${k}',this.value.trim())"></label>`;
+  document.getElementById('adm-body').innerHTML=`${esito}${blocco}
+    <div class="stitle" style="font-size:1.1rem;margin:6px 0 4px">Pubblica su GitHub</div>
+    <div class="shint">Apre una pull request con catalog.json, rules.json (se cambiate) e sw.js con la versione della cache successiva, così tutti i dispositivi scaricano i dati nuovi. Approvata e unita la pull request, il sito si aggiorna da solo.</div>
+    ${campo('repo','Repository (proprietario/nome)','placeholder="proprietario/repository"')}
+    ${campo('base','Ramo di destinazione')}
+    ${campo('token','Token','type="password" placeholder="github_pat_…"')}
+    <label class="shint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${g.ricorda?'checked':''} onchange="salvaConfGitHub('ricorda',this.checked)"> Ricorda il token su questo dispositivo</label>
+    <div class="shint">Token <em>fine-grained</em> limitato a questo repository, con permessi Contents e Pull requests in lettura e scrittura (GitHub → Settings → Developer settings → Fine-grained tokens). Quando scade, GitHub lo rifiuta e basta incollarne uno nuovo.</div>
+    <button class="cbtn acc" onclick="admPubblica()" ${errori.length||!voci.length||_admInvio?'disabled':''}>${_admInvio?'Pubblicazione…':`⇪ ${gia?'Pubblica di nuovo':'Pubblica'} (${voci.length})`}</button>
+    <hr style="border:none;border-top:1px solid var(--brd);margin:18px 0">
+    <div class="stitle" style="font-size:1.1rem;margin-bottom:4px">Senza token</div>
+    <div class="shint">Esporta catalog.json (barra in basso) e rules.json (scheda Regole), caricali nel repository e incrementa CACHE_NAME in sw.js.</div>`;
+}
+async function admPubblica(){
+  const voci=admVoci();
+  const g=confGitHub();
+  if(!GitHub.repoValido(g.repo)){alert('Indica il repository come proprietario/nome.');return;}
+  if(!g.token){alert('Manca il token.');return;}
+  if(admBloccaSeErrori()) return;
+  const d=new Date();
+  const ramo=`admin/${oggiISO()}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}${String(d.getSeconds()).padStart(2,'0')}`;
+  const titolo=`Pannello admin: ${voci.length} ${voci.length===1?'modifica':'modifiche'}`;
+  const corpo=`Modifiche pubblicate dal pannello admin del configuratore.\n\n${Modifiche.riassunto(voci)}\n`;
+  _admInvio=true; _admEsito=null; admRenderPubblica();
+  try{
+    const file=[];
+    if(voci.some(v=>v.tipo!=='regola')) file.push({percorso:'catalog.json',contenuto:fileCatalogo()+'\n'});
+    if(voci.some(v=>v.tipo==='regola')) file.push({percorso:'rules.json',contenuto:fileRegole()+'\n'});
+    const sw=swNuovo(await GitHub.leggiFile({repo:g.repo,token:g.token,base:g.base,percorso:'sw.js'}));
+    if(sw) file.push({percorso:'sw.js',contenuto:sw});
+    const pr=await GitHub.pubblicaPR({repo:g.repo,token:g.token,base:g.base||'main',ramo,titolo,corpo,messaggio:titolo,file});
+    try{localStorage.setItem('cm_ultima_pr',JSON.stringify({url:pr.url,numero:pr.numero,impronta:JSON.stringify(voci)}));}catch{}
+    _admEsito={ok:true,html:`Pull request aperta: <a href="${esc(pr.url)}" target="_blank" rel="noopener">#${pr.numero}</a>.${sw?'':' Attenzione: in sw.js non ho trovato CACHE_NAME da incrementare, va fatto a mano.'}`};
+  }catch(e){
+    _admEsito={ok:false,html:esc(GitHub.spiegaErrore(e))};
+  }finally{
+    _admInvio=false;
+    if(_admTab==='pubblica') admRenderPubblica();
+  }
+}
+
 // ── EXPORT ─────────────────────────────────────────────────────
 function admExportRules(){
   if(!_admRules){alert('Nessuna regola in editing.');return;}
   if(admControllaRegole().errori.length){alert('Correggi prima gli errori segnalati in alto: l\'esportazione è bloccata.');return;}
   if(admBloccaSeErrori()) return;
-  const out=JSON.parse(JSON.stringify(_admRules));
-  const now=new Date();
-  const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  const oldVer=String(out._meta?.version||'2026.0');
-  const parts=oldVer.split('.');
-  parts[parts.length-1]=String((parseInt(parts[parts.length-1]||0)+1));
-  out._meta={...out._meta,version:parts.join('.'),updated:dateStr};
-  const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json;charset=utf-8'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='rules.json';
-  a.click();
+  scarica('rules.json',fileRegole()+'\n','application/json;charset=utf-8');
 }
 
 // ── EXPORT ─────────────────────────────────────────────────────
 function admExportJSON(){
   if(!_admCat){alert('Nessun catalogo in editing.');return;}
   if(admBloccaSeErrori()) return;
-  // Bump versione
-  const now=new Date();
-  const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  const oldVer=String(_admCat._meta?.version||'2026.1');
-  const parts=oldVer.split('.');
-  parts[parts.length-1]=String((parseInt(parts[parts.length-1]||0)+1));
-  _admCat._meta={..._admCat._meta,version:parts.join('.'),updated:dateStr};
-
-  // La memoria dei codici cambiati serve solo alla bozza: nel file pubblicato non va.
-  const out=clona(_admCat); if(out._meta) delete out._meta.rinominati;
-  const json=JSON.stringify(out,null,2);
-  const blob=new Blob([json],{type:'application/json;charset=utf-8'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='catalog.json';
-  a.click();
+  const testo=fileCatalogo();
+  scarica('catalog.json',testo+'\n','application/json;charset=utf-8');
   admMarkSaved(true);
-  document.getElementById('adm-ver').textContent='v'+_admCat._meta.version+' · '+dateStr;
+  const meta=JSON.parse(testo)._meta;
+  document.getElementById('adm-ver').textContent='v'+meta.version+' · '+meta.updated;
   alert('catalog.json esportato.\nSostituisci il file nel repo e incrementa CACHE_NAME in sw.js per aggiornare tutti i dispositivi.');
 }
 

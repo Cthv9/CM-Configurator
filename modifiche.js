@@ -274,7 +274,14 @@
     return { errori, avvisi };
   }
 
-  const api = { riferimenti, cambiaCodice, elencoModifiche, annulla, valida };
+  /** Testo per la descrizione della pull request di pubblicazione. */
+  function riassunto(voci) {
+    const segno = { nuovo: "+", modificato: "~", rimosso: "−", codice: "→" };
+    const tipo = { articolo: "articolo", kit: "kit", wizard: "dati wizard", regola: "regole" };
+    return voci.map((v) => `- ${segno[v.azione]} ${tipo[v.tipo]} \`${v.azione === "codice" ? `${v.da} → ${v.nome}` : v.nome}\`${v.cambi && v.cambi.length ? `: ${v.cambi.map((c) => c.campo).join(", ")}` : ""}`).join("\n");
+  }
+
+  const api = { riferimenti, cambiaCodice, elencoModifiche, annulla, valida, riassunto };
   if (typeof module === "object" && module.exports) module.exports = api;
   else radice.Modifiche = api;
 })(typeof self !== "undefined" ? self : this);

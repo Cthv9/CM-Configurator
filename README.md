@@ -29,8 +29,10 @@ Strumento interno per comporre distinte materiali (BOM) per sistemi Cablemaster.
 | `rules.json` | Regole del wizard: vincoli (es. kit obbligatori) e suggerimenti automatici |
 | `xlsx.js` | Scrittura dei file Excel (.xlsx), senza dipendenze |
 | `modifiche.js` | Pannello admin: elenco delle modifiche, annullamento, cambio di codice, controllo del catalogo |
+| `github.js` | Pannello admin: pubblicazione come pull request |
 | `regole.js` | Motore e controlli delle regole (usati dalla pagina e da `tools/verifica.mjs`) |
 | `tools/verifica.mjs` | Controllo di `catalog.json` e `rules.json` (lo stesso della scheda Controllo) con casi di prova: `node tools/verifica.mjs` |
+| `.github/workflows/verifica.yml` | Action: controllo di catalogo e regole e della versione della cache a ogni pull request |
 | `sw.js` | Service worker per cache offline |
 | `manifest.webmanifest` | Configurazione PWA (icone, nome, tema) |
 
@@ -43,8 +45,10 @@ Il modo normale è usare il pannello admin:
 1. n/a
 2. Modifica articoli inline (descrizione italiana e inglese), oppure importa un CSV (colonne: `Codice, Descrizione, Categoria`, facoltativa `Descrizione EN`; separatore `;` o `,`). Se un CSV cambia la descrizione italiana senza portare quella inglese, l'app segnala i codici la cui traduzione va rivista.
 3. Controlla la scheda **Modifiche** (cosa è cambiato rispetto ai file pubblicati) e la scheda **Controllo**
-4. Clicca **Esporta catalog.json** (e **Esporta rules.json** dalla scheda Regole, se le hai cambiate)
-5. Sostituisci i file nel repo, incrementa `CACHE_NAME` in `sw.js` e fai push — gli utenti online ricevono i dati aggiornati al prossimo avvio
+4. Scheda **Pubblica**:
+   - con un token GitHub: crea un ramo `admin/…` con `catalog.json`, `rules.json` (se cambiate) e `sw.js` con `CACHE_NAME` successivo, e apre una pull request con l'elenco delle modifiche. Serve un token *fine-grained* limitato al repository, con permessi *Contents* e *Pull requests* in lettura e scrittura (GitHub → Settings → Developer settings → Fine-grained tokens). Il repository viene proposto dall'indirizzo del sito; il token si ricorda sul dispositivo (togliendo la spunta resta solo finché la pagina è aperta). Quando scade, GitHub lo rifiuta e basta incollarne uno nuovo;
+   - senza token: **Esporta catalog.json** (e **Esporta rules.json** dalla scheda Regole), carica i file nel repository e incrementa `CACHE_NAME` in `sw.js`.
+5. La Action *Verifica* controlla la pull request (`node tools/verifica.mjs` e la versione della cache). Approvata e unita, GitHub Pages aggiorna il sito e i dispositivi scaricano i dati nuovi al prossimo avvio; la bozza sul dispositivo sparisce da sola se coincide con il pubblicato.
 
 **Bozza sul dispositivo.** Ogni modifica fatta nel pannello admin si salva subito su questo dispositivo e l'app la usa già (le regole solo se non hanno errori); in alto compare l'avviso «Catalogo modificato su questo dispositivo e non ancora pubblicato». Quando i file pubblicati diventano uguali alla bozza, la bozza sparisce da sola.
 
