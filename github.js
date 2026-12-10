@@ -69,8 +69,8 @@
     if (s === 401) return "Token non valido o scaduto: creane uno nuovo e incollalo qui.";
     if (s === 403) return "Il token non ha i permessi (servono Contents e Pull requests in scrittura).";
     if (s === 404) return "Repository o ramo non trovato, oppure il token non vi ha accesso.";
-    if (s === 422) return "GitHub ha rifiutato la richiesta" + (e.message ? `: ${e.message}` : "");
-    if (e instanceof TypeError) return "Connessione a GitHub non riuscita.";
+    if (s === 422) return "Richiesta rifiutata" + (e.message ? `: ${e.message}` : "");
+    if (e instanceof TypeError) return "Connessione non riuscita.";
     return (e && e.message) || String(e);
   }
 

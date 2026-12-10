@@ -32,7 +32,10 @@ Strumento interno per comporre distinte materiali (BOM) per sistemi Cablemaster.
 | `github.js` | Pannello admin: pubblicazione come pull request |
 | `regole.js` | Motore e controlli delle regole (usati dalla pagina e da `tools/verifica.mjs`) |
 | `tools/verifica.mjs` | Controllo di `catalog.json` e `rules.json` (lo stesso della scheda Controllo) con casi di prova: `node tools/verifica.mjs` |
-| `.github/workflows/verifica.yml` | Action: controllo di catalogo e regole e della versione della cache a ogni pull request |
+| `tools/pacchetto.mjs` | Crea il file HTML unico: `node tools/pacchetto.mjs` (finisce in `dist/`) |
+| `fonts/` | Caratteri IBM Plex (licenza OFL) incorporati nel file HTML unico |
+| `.github/workflows/verifica.yml` | Action: controllo di catalogo e regole, del file HTML unico e della versione della cache a ogni pull request |
+| `.github/workflows/release.yml` | Action: a ogni aggiornamento dell'app su `main` crea la release `rev-N` con il file HTML unico |
 | `sw.js` | Service worker per cache offline |
 | `manifest.webmanifest` | Configurazione PWA (icone, nome, tema) |
 
@@ -129,6 +132,15 @@ Apri `http://localhost:8000/` — serve un server HTTP perché l'app carica `cat
 Il progetto gira su GitHub Pages dalla branch `main`. Ogni push aggiorna automaticamente l'app online.
 
 Dopo aver aggiornato `catalog.json`, il service worker distribuisce i dati nuovi a tutti gli utenti online al successivo avvio (catalogo e regole si scaricano sempre freschi). `CACHE_NAME` in `sw.js` si incrementa comunque a ogni pubblicazione: serve alla pagina e agli altri file, ed è il numero di revisione mostrato in alto. La scheda Pubblica lo fa da sola e la Action lo controlla.
+
+## File HTML unico (release)
+
+Oltre al sito, l'app esiste come **un solo file HTML** con dentro tutto: pagina, catalogo, regole, caratteri e icona. Si apre con un doppio clic, anche senza rete, senza server e senza installare nulla.
+
+- **Automatico**: a ogni aggiornamento dell'app su `main` la Action *Release* fa i controlli e crea la release `rev-N` con allegato `configuratore-cm-rev-N.html`. Si scarica da GitHub → *Releases*. N è lo stesso «Rev. N» del sito (`CACHE_NAME` in `sw.js`): se la release di quella revisione c'è già (per esempio è cambiato solo il README), non se ne crea un'altra.
+- **A mano**: `node tools/pacchetto.mjs`; il file finisce in `dist/configuratore-cm-rev-N.html`.
+
+Nel file la pagina esegue solo il proprio script (impronta SHA-256) e non carica nulla dall'esterno; l'unico sito a cui può collegarsi è l'API di GitHub, e solo quando si usa «Pubblica» nel pannello admin. Per questo nella pagina non c'è codice negli attributi (`onclick` e simili): i pulsanti indicano la funzione da chiamare con `data-click`, `data-input`, `data-change` o `data-keydown` e gli argomenti in `data-<evento>-args`, e un solo gestore le chiama (solo le funzioni elencate in `AZIONI`). Il pacchetto si rifiuta di partire se trova codice negli attributi. Kit salvati, bozza e sblocco del pannello admin restano nel browser di quel dispositivo, separati da quelli del sito. Un link condiviso creato dal file punta al file sul proprio computer: per condividere un kit da lì conviene il CSV.
 
 ---
 
