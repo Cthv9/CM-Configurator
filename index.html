@@ -2235,14 +2235,15 @@ async function aggiornaNota(){
   const anno=String(window._catRaw?._meta?.updated||'').slice(0,4)||String(new Date().getFullYear());
   const numero=t=>{const m=/-v(\d+)\b/.exec(t||'');return m?m[1]:null;};
   // Prima il service worker che ha servito la pagina, poi sw.js dalla rete (per esempio alla prima visita).
-  let rev=null;
-  const sw=navigator.serviceWorker?.controller;
+  // Nel file HTML unico la revisione la scrive il pacchetto.
+  let rev=globalThis.CM_REV?String(globalThis.CM_REV):null;
+  const sw=rev?null:navigator.serviceWorker?.controller;
   if(sw) rev=numero(await new Promise(ok=>{
     const c=new MessageChannel(); const t=setTimeout(()=>ok(null),1500);
     c.port1.onmessage=e=>{clearTimeout(t);ok(e.data);};
     sw.postMessage('versione',[c.port2]);
   }));
-  if(!rev){try{const r=await fetch('./sw.js',{cache:'no-store'});if(r.ok) rev=numero(await r.text());}catch{}}
+  if(!rev&&!globalThis.CM_DATI){try{const r=await fetch('./sw.js',{cache:'no-store'});if(r.ok) rev=numero(await r.text());}catch{}}
   const el=document.getElementById('nota');
   if(el) el.textContent=`Made with ❤️ by DF${rev?` · Rev. ${rev}`:''} · ${anno}`;
 }
@@ -2250,13 +2251,14 @@ async function aggiornaNota(){
 async function initApp(){
   showLoader(T('Caricamento catalogo…','Loading catalogue…'));
   try {
-    const [catResp, rulesResp] = await Promise.all([
-      fetch('./catalog.json'),
-      fetch('./rules.json'),
-    ]);
-    if(!catResp.ok)   throw new Error('catalog.json: ' + catResp.status + ' ' + catResp.statusText);
-    if(!rulesResp.ok) throw new Error('rules.json: '   + rulesResp.status + ' ' + rulesResp.statusText);
-    const [cat, rules] = await Promise.all([catResp.json(), rulesResp.json()]);
+    // Nel file HTML unico (tools/pacchetto.mjs) catalogo e regole sono già dentro la pagina.
+    const [cat, rules] = globalThis.CM_DATI
+      ? [clona(globalThis.CM_DATI.catalog), clona(globalThis.CM_DATI.rules)]
+      : await Promise.all(['./catalog.json','./rules.json'].map(async u=>{
+          const r=await fetch(u);
+          if(!r.ok) throw new Error(u.slice(2)+': '+r.status+' '+r.statusText);
+          return r.json();
+        }));
     ORIG = {catalog:clona(cat), rules:clona(rules)};
     BOZZA = leggiBozza();
     if(BOZZA) usaBozza(); else hydrate(cat, rules);

@@ -1,0 +1,78 @@
+name: Release
+
+# A ogni aggiornamento dell'app su main: controlli, poi la release "rev-N" con il file HTML
+# unico (si apre con un doppio clic, anche senza rete). N è lo stesso «Rev. N» del sito:
+# il numero finale di CACHE_NAME in sw.js. Se la release di quella revisione c'è già, non si rifà.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "*.js"
+      - "*.json"
+      - "fonts/**"
+      - "favicon-32x32.png"
+      - "tools/pacchetto.mjs"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Una release alla volta, nell'ordine dei push.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: File HTML unico e release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Controlli
+        run: node tools/verifica.mjs
+      - name: Revisione
+        id: rev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(node -e 'const m=/CACHE_NAME\s*=\s*["'"'"'][^"'"'"']*-v(\d+)/.exec(require("fs").readFileSync("sw.js","utf8"));if(!m)process.exit(1);console.log(m[1])')
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+          if gh release view "rev-$n" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "esiste=1" >> "$GITHUB_OUTPUT"
+            echo "### Rev. $n: la release c'è già (CACHE_NAME non è cambiato), nessuna nuova release" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "esiste=0" >> "$GITHUB_OUTPUT"
+          fi
+          prec=$(git tag --list 'rev-*' --sort=-version:refname | head -1)
+          echo "precedente=$prec" >> "$GITHUB_OUTPUT"
+      - name: File HTML unico
+        if: steps.rev.outputs.esiste == '0'
+        run: node tools/pacchetto.mjs --out "dist/configuratore-cm-rev-${{ steps.rev.outputs.n }}.html"
+      - name: Release
+        if: steps.rev.outputs.esiste == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.rev.outputs.n }}
+          PREC: ${{ steps.rev.outputs.precedente }}
+        run: |
+          if [ -n "$PREC" ]; then da="$PREC.."; else da=""; fi
+          {
+            echo "File da inviare: **configuratore-cm-rev-$N.html** (si apre con un doppio clic, anche senza rete)."
+            echo
+            echo "Modifiche:"
+            git log --no-merges --format='- %s' ${da}HEAD -- . ':!README.md' ':!.github' | head -40
+          } > note.md
+          gh release create "rev-$N" "dist/configuratore-cm-rev-$N.html" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Configuratore Cablemaster — Rev. $N" --notes-file note.md
+          echo "### Rev. $N pubblicata" >> "$GITHUB_STEP_SUMMARY"

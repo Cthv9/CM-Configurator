@@ -31,6 +31,8 @@ jobs:
         run: for f in regole.js modifiche.js github.js xlsx.js sw.js; do node --check "$f"; done
       - name: Controllo di catalog.json e rules.json
         run: node tools/verifica.mjs
+      - name: File HTML unico
+        run: node tools/pacchetto.mjs --out dist/prova.html
       # Se cambiano i file serviti dal sito, CACHE_NAME in sw.js deve cambiare:
       # altrimenti i dispositivi continuano a usare i file vecchi.
       - name: Versione della cache
@@ -38,7 +40,7 @@ jobs:
         env:
           BASE: ${{ github.base_ref }}
         run: |
-          cambiati=$(git diff --name-only "origin/$BASE...HEAD" | grep -vE '^(README\.md|LICENSE|\.github/|tools/|sw\.js$)' || true)
+          cambiati=$(git diff --name-only "origin/$BASE...HEAD" | grep -vE '^(README\.md|LICENSE|\.github/|tools/|fonts/|sw\.js$)' || true)
           if [ -n "$cambiati" ] && ! git diff "origin/$BASE...HEAD" -- sw.js | grep -q '^+.*CACHE_NAME'; then
             echo "::error file=sw.js::Cambiano file del sito ($(echo $cambiati | tr '\n' ' ')) ma CACHE_NAME in sw.js è lo stesso: incrementalo."
             exit 1
