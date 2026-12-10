@@ -140,7 +140,7 @@ Oltre al sito, l'app esiste come **un solo file HTML** con dentro tutto: pagina,
 - **Automatico**: a ogni aggiornamento dell'app su `main` la Action *Release* fa i controlli e crea la release `rev-N` con allegato `configuratore-cm-rev-N.html`. Si scarica da GitHub → *Releases*. N è lo stesso «Rev. N» del sito (`CACHE_NAME` in `sw.js`): se la release di quella revisione c'è già (per esempio è cambiato solo il README), non se ne crea un'altra.
 - **A mano**: `node tools/pacchetto.mjs`; il file finisce in `dist/configuratore-cm-rev-N.html`.
 
-Nel file la pagina non carica nulla dall'esterno; l'unico sito a cui può collegarsi è l'API di GitHub, e solo quando si usa «Pubblica» nel pannello admin. Kit salvati, bozza e sblocco del pannello admin restano nel browser di quel dispositivo, separati da quelli del sito. Un link condiviso creato dal file punta al file sul proprio computer: per condividere un kit da lì conviene il CSV.
+Nel file la pagina esegue solo il proprio script (impronta SHA-256) e non carica nulla dall'esterno; l'unico sito a cui può collegarsi è l'API di GitHub, e solo quando si usa «Pubblica» nel pannello admin. Per questo nella pagina non c'è codice negli attributi (`onclick` e simili): i pulsanti indicano la funzione da chiamare con `data-click`, `data-input`, `data-change` o `data-keydown` e gli argomenti in `data-<evento>-args`, e un solo gestore le chiama (solo le funzioni elencate in `AZIONI`). Il pacchetto si rifiuta di partire se trova codice negli attributi. Kit salvati, bozza e sblocco del pannello admin restano nel browser di quel dispositivo, separati da quelli del sito. Un link condiviso creato dal file punta al file sul proprio computer: per condividere un kit da lì conviene il CSV.
 
 ---
 

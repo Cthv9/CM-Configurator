@@ -4,6 +4,7 @@
 //
 // Uso:  node tools/pacchetto.mjs [--out percorso.html]
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -50,7 +51,8 @@ const script = [
   ...esterni.map((f) => leggi(f)),
   codice,
 ].map(sicuro).join("\n");
-html = html.replace(principale[0], () => `<script>\n${script}</script>`);
+const contenuto = `\n${script}`;
+html = html.replace(principale[0], () => `<script>${contenuto}</script>`);
 
 // Service worker e manifest servono solo sul sito.
 const sw = /<script>\s*if \('serviceWorker' in navigator\)[\s\S]*?<\/script>\n/;
@@ -73,9 +75,13 @@ html = html.replace(google, () => `<style>\n${caratteri}\n</style>\n`);
 
 if (/(src|href)="\.\/|https:\/\/fonts\.|manifest\.webmanifest/.test(html)) throw new Error("index.html: risorsa esterna non incorporata");
 
-// Sicurezza: nessuna risorsa esterna; l'unica connessione ammessa è l'API di GitHub,
-// usata solo da «Pubblica» nel pannello admin. Gli script inline servono ai pulsanti della pagina.
-const csp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'";
+// Sicurezza: si esegue solo lo script di questa pagina (impronta SHA-256); i pulsanti non hanno
+// codice negli attributi. Nessuna risorsa esterna; l'unica connessione ammessa è l'API di GitHub,
+// usata solo da «Pubblica» nel pannello admin.
+if ((html.match(/<script\b/g) || []).length !== 1) throw new Error("index.html: deve restare un solo script");
+if (/\son[a-z]+\s*=\s*["']/i.test(html)) throw new Error("index.html: codice negli attributi (on…=) non ammesso");
+const impronta = createHash("sha256").update(contenuto, "utf8").digest("base64");
+const csp = `default-src 'none'; script-src 'sha256-${impronta}'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'`;
 const testa = `<meta http-equiv="Content-Security-Policy" content="${csp}">\n<meta name="referrer" content="no-referrer">\n<meta name="cm-rev" content="${rev}">\n`;
 if (!html.includes('<meta charset="UTF-8">\n')) throw new Error("index.html: meta charset non trovato");
 html = html.replace('<meta charset="UTF-8">\n', `<meta charset="UTF-8">\n${testa}`);

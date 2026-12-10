@@ -333,22 +333,22 @@ tbody tr:hover td{background:#F4F2EE}
 <div id="app">
 <header>
   <div class="hb">Configuratore<strong>Cablemaster™</strong></div>
-  <div class="hr"><div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it" onclick="setLang('it')">IT</button><button data-l="en" onclick="setLang('en')">EN</button></div><span id="nota">Made with ❤️ by DF</span></div>
+  <div class="hr"><div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it" data-click="setLang" data-click-args='["it"]'>IT</button><button data-l="en" data-click="setLang" data-click-args='["en"]'>EN</button></div><span id="nota">Made with ❤️ by DF</span></div>
 </header>
 <div id="home-nav"></div>
 <div id="bozza"></div>
 <div id="content"></div>
 </div>
 
-<div class="overlay" id="pin-modal" style="display:none" onclick="if(event.target===this)chiudiPin()">
+<div class="overlay" id="pin-modal" style="display:none" data-click="pinSfondo" data-click-args='["§el","§ev"]'>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pin-title" style="max-width:320px">
     <div class="modal-title" id="pin-title">Admin</div>
     <div class="field"><label for="pin-in">PIN</label><input id="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8"
-      onkeydown="if(event.key==='Enter'){event.preventDefault();provaPin();}else if(event.key==='Escape')chiudiPin();"></div>
+      data-keydown="pinTasto" data-keydown-args='["§ev"]'></div>
     <div id="pin-err" style="color:var(--red);font-size:.75rem;min-height:1.2em"></div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="chiudiPin()">Annulla</button>
-      <button class="btn-save" onclick="provaPin()">Entra</button>
+      <button class="btn-cancel" data-click="chiudiPin">Annulla</button>
+      <button class="btn-save" data-click="provaPin">Entra</button>
     </div>
   </div>
 </div>
@@ -359,8 +359,8 @@ tbody tr:hover td{background:#F4F2EE}
     <div class="field"><label for="kit-name-in" id="sm-name-l">Nome Kit</label><input id="kit-name-in" placeholder="es. CM8 100A USA AZ S7 25m"></div>
     <div class="field"><label for="kit-notes-in" id="sm-notes-l">Note (cliente, progetto, ecc.)</label><textarea id="kit-notes-in" placeholder="Note opzionali…"></textarea></div>
     <div class="modal-actions">
-      <button class="btn-cancel" id="sm-cancel" onclick="closeModal()">Annulla</button>
-      <button class="btn-save" id="sm-save" onclick="doSaveKit()">💾 Salva</button>
+      <button class="btn-cancel" id="sm-cancel" data-click="closeModal">Annulla</button>
+      <button class="btn-save" id="sm-save" data-click="doSaveKit">💾 Salva</button>
     </div>
   </div>
 </div>
@@ -371,28 +371,28 @@ tbody tr:hover td{background:#F4F2EE}
   <div class="adm-head">
     <div class="adm-head-title">⚙️ &nbsp;Admin — Gestione Catalogo</div>
     <span class="adm-head-ver" id="adm-ver"></span>
-    <button class="adm-close" onclick="closeAdmin()">×</button>
+    <button class="adm-close" data-click="closeAdmin">×</button>
   </div>
   <div class="adm-tabs">
-    <button class="adm-tab on" data-tab="editor" onclick="admTab('editor',this)">📋 Editor articoli</button>
-    <button class="adm-tab" data-tab="import" onclick="admTab('import',this)">⬆ Import CSV</button>
-    <button class="adm-tab" data-tab="audit" onclick="admTab('audit',this)">🔍 Audit kit</button>
-    <button class="adm-tab" data-tab="regole" onclick="admTab('regole',this)">📐 Regole</button>
-    <button class="adm-tab" data-tab="modifiche" onclick="admTab('modifiche',this)">✎ Modifiche</button>
-    <button class="adm-tab" data-tab="controllo" onclick="admTab('controllo',this)">✓ Controllo</button>
-    <button class="adm-tab" data-tab="pubblica" onclick="admTab('pubblica',this)">⇪ Pubblica</button>
+    <button class="adm-tab on" data-tab="editor" data-click="admTab" data-click-args='["editor","§el"]'>📋 Editor articoli</button>
+    <button class="adm-tab" data-tab="import" data-click="admTab" data-click-args='["import","§el"]'>⬆ Import CSV</button>
+    <button class="adm-tab" data-tab="audit" data-click="admTab" data-click-args='["audit","§el"]'>🔍 Audit kit</button>
+    <button class="adm-tab" data-tab="regole" data-click="admTab" data-click-args='["regole","§el"]'>📐 Regole</button>
+    <button class="adm-tab" data-tab="modifiche" data-click="admTab" data-click-args='["modifiche","§el"]'>✎ Modifiche</button>
+    <button class="adm-tab" data-tab="controllo" data-click="admTab" data-click-args='["controllo","§el"]'>✓ Controllo</button>
+    <button class="adm-tab" data-tab="pubblica" data-click="admTab" data-click-args='["pubblica","§el"]'>⇪ Pubblica</button>
   </div>
   <div class="adm-body" id="adm-body"></div>
   <div class="adm-export-bar" id="adm-export-bar">
-    <button class="cbtn acc" onclick="admExportJSON()">⬇ Esporta catalog.json</button>
-    <button class="cbtn" onclick="admExportCSV()">⬇ Esporta CSV</button>
+    <button class="cbtn acc" data-click="admExportJSON">⬇ Esporta catalog.json</button>
+    <button class="cbtn" data-click="admExportCSV">⬇ Esporta CSV</button>
     <span style="font-family:var(--mono);font-size:.58rem;color:var(--mut);align-self:center" id="adm-save-status"></span>
   </div>
 </div>
 
 <div class="cart-bar" id="cart-bar">
   <div class="cart-lbl"><span id="cart-label">Selezione catalogo</span> <span class="cart-n" id="cart-n">0</span></div>
-  <button class="cbtn" id="cart-go" style="color:#fff;border-color:rgba(255,255,255,.35);background:transparent" onclick="setMode('cart')">Vedi lista →</button>
+  <button class="cbtn" id="cart-go" style="color:#fff;border-color:rgba(255,255,255,.35);background:transparent" data-click="setMode" data-click-args='["cart"]'>Vedi lista →</button>
 </div>
 
 <script src="./regole.js"></script>
@@ -494,17 +494,17 @@ function render(){
 function renderHNav(){
   const uk=getUserKits(),cc=Object.keys(CART).length;
   document.getElementById('home-nav').innerHTML=`
-    <div class="hn ${MODE==='wizard'?'active':''}" onclick="setMode('wizard')">
+    <div class="hn ${MODE==='wizard'?'active':''}" data-click="setMode" data-click-args='["wizard"]'>
       <div class="hn-icon">🔧</div><div class="hn-title">${T('Componi configurazione','Build a configuration')}</div>
       <div class="hn-sub">${T('Wizard guidato. Salva la BOM come kit al termine.','Guided wizard. Save the BOM as a kit at the end.')}</div>
       <span class="badge bl">Wizard</span>
     </div>
-    <div class="hn ${MODE==='kits'||MODE==='kit-detail'?'active':''}" onclick="setMode('kits')">
+    <div class="hn ${MODE==='kits'||MODE==='kit-detail'?'active':''}" data-click="setMode" data-click-args='["kits"]'>
       <div class="hn-icon">📦</div><div class="hn-title">${T('Kit preconfigurati','Preset kits')}</div>
       <div class="hn-sub">${T('Scegli un kit standard o usa i tuoi kit salvati.','Pick a standard kit or use your saved kits.')}</div>
       ${uk.length?`<span class="badge gn">${uk.length} ${uk.length===1?T('kit salvato','saved kit'):T('kit salvati','saved kits')}</span>`:`<span class="badge bl">${PRESETS.length} preset</span>`}
     </div>
-    <div class="hn ${MODE==='catalog'||MODE==='cart'?'active':''}" onclick="setMode('catalog')">
+    <div class="hn ${MODE==='catalog'||MODE==='cart'?'active':''}" data-click="setMode" data-click-args='["catalog"]'>
       <div class="hn-icon">🗂</div><div class="hn-title">${T('Catalogo articoli','Item catalogue')}</div>
       <div class="hn-sub">${T('Ricerca libera su tutto il catalogo in stock.','Free search across the whole catalogue in stock.')}</div>
       ${cc?`<span class="badge gn">${cc} ${cc===1?T('selezionato','selected'):T('selezionati','selected')}</span>`:`<span class="badge bl">${T('Ricerca libera','Free search')}</span>`}
@@ -531,7 +531,7 @@ function rWizard(){
       if(i===W.s)c+=' cur';else if(i<W.s)c+=' past';else c+=' lock';
       const nome=LANG==='en'?STEPS_EN[i]:n;
       const label=isOpt?`${i+1}. ${nome} <span style="font-size:.48rem;opacity:.7">(opt)</span>`:`${i+1}. ${nome}`;
-      return`<button class="${c}"${i<W.s?` onclick="wGo(${i})"`:' disabled'}>${label}</button>`;
+      return`<button class="${c}"${i<W.s?` data-click="wGo" data-click-args="${A([i])}"`:' disabled'}>${label}</button>`;
     }).join('')}</div>
     <div id="wb">${(W.s===7)?"":fns[W.s]()}</div>`;
   wBind();
@@ -546,12 +546,12 @@ function wGo(n){
   if(n<=5)W.hawse=null;if(n<=6)W.cont=null;
   rWizard();
 }
-const wN=()=>{W.s++;rWizard();};
-const wB=()=>wGo(W.s-1);
+function wN(){W.s++;rWizard();}
+function wB(){wGo(W.s-1);}
 const wNav=(key,opt)=>`
   <div class="nav">
-    ${W.s>0?`<button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button>`:'<span></span>'}
-    <button class="btn-n" onclick="wN()" ${(!W[key]&&!opt)?'disabled':''}>
+    ${W.s>0?`<button class="btn-b" data-click="wB">${T('← Indietro','← Back')}</button>`:'<span></span>'}
+    <button class="btn-n" data-click="wN" ${(!W[key]&&!opt)?'disabled':''}>
       ${opt&&!W[key]?T('Salta →','Skip →'):T('Avanti →','Next →')}
     </button>
   </div>`;
@@ -630,7 +630,7 @@ function wS0(){return`
       <div class="cd">${esc(L(m,'sub'))}</div>
       ${m.note?`<span class="tag g">ℹ ${esc(L(m,'note'))}</span>`:''}
     </div>`).join('')}</div>
-  <div class="nav"><span></span><button class="btn-n" onclick="wN()" ${!W.motore?'disabled':''}>${T('Avanti →','Next →')}</button></div>`;}
+  <div class="nav"><span></span><button class="btn-n" data-click="wN" ${!W.motore?'disabled':''}>${T('Avanti →','Next →')}</button></div>`;}
 
 function wS1(){
   const m=DB.motori[W.motore];return`
@@ -686,7 +686,7 @@ function wS4(){
   if(!gc||!gc.conn){
     return`<div class="stitle">${T('Connettori','Connectors')} ${opz}</div>
     <div class="shint">${T('Nessun connettore standard trovato per questo cavo. Aggiungilo manualmente nel riepilogo.','No standard connector found for this cable. Add it manually in the summary.')}</div>
-    <div class="nav"><button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button><button class="btn-n" onclick="wN()">${T('Salta →','Skip →')}</button></div>`;
+    <div class="nav"><button class="btn-b" data-click="wB">${T('← Indietro','← Back')}</button><button class="btn-n" data-click="wN">${T('Salta →','Skip →')}</button></div>`;
   }
   const conn=gc.conn;
   // Costruisce varianti dinamicamente da tutti i campi alt_sp* presenti nel connettore
@@ -718,13 +718,13 @@ function wS4(){
       </div>
       ${conn.note?`<span class="tag g">${esc(L(conn,'note'))}</span>`:''}
     </div>`;}).join('')}
-    <div class="card-skip" onclick="W.conn=null;W.conn_variant='main';wN()">
+    <div class="card-skip" data-click="wSalta" data-click-args='["conn"]'>
       ↷ ${T('Salta — aggiungerò connettori manualmente','Skip — I will add connectors manually')}
     </div>
   </div>
   <div class="nav">
-    <button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button>
-    <button class="btn-n" onclick="wN()">${!W.conn?T('Salta →','Skip →'):T('Avanti →','Next →')}</button>
+    <button class="btn-b" data-click="wB">${T('← Indietro','← Back')}</button>
+    <button class="btn-n" data-click="wN">${!W.conn?T('Salta →','Skip →'):T('Avanti →','Next →')}</button>
   </div>`;}
 
 function wS5(){
@@ -748,8 +748,8 @@ function wS5(){
       </div>
     </div>
     <div class="nav">
-      <button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button>
-      <button class="btn-n" onclick="wN()">${T('Avanti →','Next →')}</button>
+      <button class="btn-b" data-click="wB">${T('← Indietro','← Back')}</button>
+      <button class="btn-n" data-click="wN">${T('Avanti →','Next →')}</button>
     </div>`;}
   // Selezione normale (avvolgicavo senza HP incluso)
   const list=queryHawse(W.motore, W.cavo);
@@ -766,11 +766,11 @@ function wS5(){
       ${!fit?`<span class="tag r">⚠ ${T('OD superiore al limite','OD above the limit')}</span>`:''}
       ${h.note?`<span class="tag g">${esc(L(h,'note'))}</span>`:''}
     </div>`;}).join('')}
-    <div class="card-skip" onclick="W.hawse=null;wN()">↷ ${T('Salta','Skip')}</div>
+    <div class="card-skip" data-click="wSalta" data-click-args='["hawse"]'>↷ ${T('Salta','Skip')}</div>
   </div>
   <div class="nav">
-    <button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button>
-    <button class="btn-n" onclick="wN()">${!W.hawse?T('Salta →','Skip →'):T('Avanti →','Next →')}</button>
+    <button class="btn-b" data-click="wB">${T('← Indietro','← Back')}</button>
+    <button class="btn-n" data-click="wN">${!W.hawse?T('Salta →','Skip →'):T('Avanti →','Next →')}</button>
   </div>`;}
 
 function wS6(){
@@ -787,11 +787,11 @@ function wS6(){
       <div class="cd">${esc(L(ct,'dim'))}</div>
       ${ct.note?`<span class="tag g">${esc(L(ct,'note'))}</span>`:''}
     </div>`).join('')}
-    <div class="card-skip" onclick="W.cont=null;wN()">↷ ${T('Salta','Skip')}</div>
+    <div class="card-skip" data-click="wSalta" data-click-args='["cont"]'>↷ ${T('Salta','Skip')}</div>
   </div>
   <div class="nav">
-    <button class="btn-b" onclick="wB()">${T('← Indietro','← Back')}</button>
-    <button class="btn-n" onclick="wN()">${!W.cont?T('Salta →','Skip →'):T('Riepilogo →','Summary →')}</button>
+    <button class="btn-b" data-click="wB">${T('← Indietro','← Back')}</button>
+    <button class="btn-n" data-click="wN">${!W.cont?T('Salta →','Skip →'):T('Riepilogo →','Summary →')}</button>
   </div>`;}
 
 function wSummary(embed){
@@ -851,11 +851,11 @@ function renderBOM(isKitView){
 
   const rows=BOM.map((row,i)=>`
     <tr>
-      <td><input class="edit-cat" value="${esc(row.cat)}" aria-label="${T('Categoria','Category')}" oninput="BOM[${i}].cat=this.value"></td>
-      <td><input class="edit-cell" value="${esc(row.cod)}" aria-label="${T('Codice','Code')}" oninput="BOM[${i}].cod=this.value"></td>
-      <td><input class="edit-desc" value="${esc(row.d)}" aria-label="${T('Descrizione','Description')}" oninput="BOM[${i}].d=this.value"></td>
-      <td><input class="qty-input" type="number" min="1" value="${row.qty||1}" aria-label="${T('Quantità','Quantity')}" oninput="BOM[${i}].qty=Math.max(1,parseInt(this.value)||1)"></td>
-      <td><button class="rm-btn" onclick="bomRemove(${i})" aria-label="${T('Togli riga','Remove row')}">✕</button></td>
+      <td><input class="edit-cat" value="${esc(row.cat)}" aria-label="${T('Categoria','Category')}" data-input="bomSet" data-input-args="${A([i,"cat","§v"])}"></td>
+      <td><input class="edit-cell" value="${esc(row.cod)}" aria-label="${T('Codice','Code')}" data-input="bomSet" data-input-args="${A([i,"cod","§v"])}"></td>
+      <td><input class="edit-desc" value="${esc(row.d)}" aria-label="${T('Descrizione','Description')}" data-input="bomSet" data-input-args="${A([i,"d","§v"])}"></td>
+      <td><input class="qty-input" type="number" min="1" value="${row.qty||1}" aria-label="${T('Quantità','Quantity')}" data-input="bomSet" data-input-args="${A([i,"qty","§v"])}"></td>
+      <td><button class="rm-btn" data-click="bomRemove" data-click-args="${A([i])}" aria-label="${T('Togli riga','Remove row')}">✕</button></td>
     </tr>`).join('');
 
   const sugRows=sug.map((p,i)=>`
@@ -864,7 +864,7 @@ function renderBOM(isKitView){
       <td><span class="pcode" style="color:var(--gld)">${esc(p.cod)}</span></td>
       <td>${esc(p.d)}${p.motivo?`<br><small style="color:var(--gld)">${esc(p.motivo)}</small>`:''}</td>
       <td>${p.qty>1?p.qty:'—'}</td>
-      <td><button class="add-btn" onclick="bomAddSug(${i})">+ ${T('aggiungi','add')}</button></td>
+      <td><button class="add-btn" data-click="bomAddSug" data-click-args="${A([i])}">+ ${T('aggiungi','add')}</button></td>
     </tr>`).join('');
 
   const cats=LANG==='en'?['Cable reel','Cable','Plug (shore)','Connector (boat)','Hawse Pipe','Container','Accessory','Roller guide','Control']:['Avvolgicavo','Cavo','Spina (banchina)','Presa (bordo)','Hawse Pipe','Contenitore','Accessorio','Guida rulli','Controllo'];
@@ -876,7 +876,7 @@ function renderBOM(isKitView){
         <datalist id="cat-list">${cats.map(c=>`<option>${c}</option>`).join('')}</datalist>
         <input id="ar-cod" placeholder="${T('Codice','Code')}" style="font-family:var(--mono)">
         <input id="ar-d" placeholder="${T('Descrizione','Description')}">
-        <button class="btn-add-confirm" onclick="bomAddManual()">+ ${T('Aggiungi','Add')}</button>
+        <button class="btn-add-confirm" data-click="bomAddManual">+ ${T('Aggiungi','Add')}</button>
       </div>
       <div style="margin-top:8px;display:flex;gap:8px">
         <input id="ar-qty" type="number" min="1" value="1" style="width:60px;padding:7px;font-family:var(--mono);font-size:.76rem;border:1.5px solid var(--brd);border-radius:var(--r);background:var(--srf);outline:none">
@@ -890,8 +890,8 @@ function renderBOM(isKitView){
     ${addForm}
     <div class="bom-actions">
       <span class="bom-actions-label">${T('Righe','Rows')}:</span>
-      <button class="bom-add-btn" onclick="toggleAddRow()">+ ${T('Aggiungi riga','Add row')}</button>
-      <button class="bom-add-btn" onclick="bomFromCatalog()">+ ${T('Dal catalogo','From catalogue')}</button>
+      <button class="bom-add-btn" data-click="toggleAddRow">+ ${T('Aggiungi riga','Add row')}</button>
+      <button class="bom-add-btn" data-click="bomFromCatalog">+ ${T('Dal catalogo','From catalogue')}</button>
     </div>
     <div class="bom-wrap">
       <table>
@@ -904,16 +904,16 @@ function renderBOM(isKitView){
     <table><thead><tr><th>${T('Cat.','Cat.')}</th><th>${T('Codice','Code')}</th><th>${T('Desc.','Desc.')}</th><th>${T('Qtà','Qty')}</th><th></th></tr></thead>
     <tbody>${sugRows}</tbody></table>`:''}
     <div class="cbar">
-      <button class="cbtn" id="cb1" onclick="copyTab()">📋 ${T('Copia tabella','Copy table')}</button>
-      <button class="cbtn" id="cb2" onclick="copyOrdine()">📄 ${T('Copia lista','Copy list')}</button>
-      <button class="cbtn" id="cb3" onclick="exportCSV()">⬇ CSV</button>
-      <button class="cbtn" id="cb4" onclick="exportExcel()">⬇ Excel</button>
-      <button class="cbtn acc" onclick="openSaveModal()">💾 ${T('Salva come Kit','Save as kit')}</button>
+      <button class="cbtn" id="cb1" data-click="copyTab">📋 ${T('Copia tabella','Copy table')}</button>
+      <button class="cbtn" id="cb2" data-click="copyOrdine">📄 ${T('Copia lista','Copy list')}</button>
+      <button class="cbtn" id="cb3" data-click="exportCSV">⬇ CSV</button>
+      <button class="cbtn" id="cb4" data-click="exportExcel">⬇ Excel</button>
+      <button class="cbtn acc" data-click="openSaveModal">💾 ${T('Salva come Kit','Save as kit')}</button>
     </div>
     <div class="sep"></div>
     <div class="nav">
-      ${W.s>0?`<button class="btn-b" onclick="wGo(W.s-1)">${T('← Modifica selezioni','← Change selections')}</button>`:`<button class="btn-b" onclick="setMode('kits')">${T('← Torna ai Kit','← Back to kits')}</button>`}
-      <button class="btn-r" onclick="setMode('wizard')">↺ ${T('Ricomincia','Start over')}</button>
+      ${W.s>0?`<button class="btn-b" data-click="wPrec">${T('← Modifica selezioni','← Change selections')}</button>`:`<button class="btn-b" data-click="setMode" data-click-args='["kits"]'>${T('← Torna ai Kit','← Back to kits')}</button>`}
+      <button class="btn-r" data-click="setMode" data-click-args='["wizard"]'>↺ ${T('Ricomincia','Start over')}</button>
     </div>`;
 }
 
@@ -965,7 +965,7 @@ function renderCatalogDrawer(){
       <td style="font-family:var(--mono);font-size:.72rem;color:var(--acc)">${esc(it.cod)}</td>
       <td>${esc(L(it,'d'))}</td>
       <td><button class="add-btn${inBom?' added':''}"
-        onclick="drawerAdd('${esc(it.cod).replace(/'/g,'&#39;')}')">
+        data-click="drawerAdd" data-click-args="${A([it.cod])}">
         ${inBom?'✓ in BOM':`+ ${T('aggiungi','add')}`}
       </button></td>
     </tr>`;
@@ -981,15 +981,15 @@ function renderCatalogDrawer(){
     <div class="cat-drawer">
       <div class="cat-drawer-head">
         <div class="cat-drawer-title">+ ${T('Dal catalogo','From catalogue')}</div>
-        <button class="cat-drawer-close" onclick="closeCatalogDrawer()">×</button>
+        <button class="cat-drawer-close" data-click="closeCatalogDrawer">×</button>
       </div>
       <div class="cat-drawer-body">
         <div class="cat-search">
           <input id="dq" placeholder="${T('Cerca codice o descrizione…','Search code or description…')}" value="${esc(_DQ)}"
-            oninput="_DQ=this.value;renderCatalogDrawer()">
+            data-input="drawerCerca" data-input-args='["§v"]'>
         </div>
         <div class="cat-filter">${cats.map(c=>`
-          <button class="cf${_DF===c?' on':''}" onclick="_DF='${c}';renderCatalogDrawer()">${catLabel(c)}</button>`).join('')}
+          <button class="cf${_DF===c?' on':''}" data-click="drawerFiltro" data-click-args="${A([c])}">${catLabel(c)}</button>`).join('')}
         </div>
         <table>
           <thead><tr><th>Cat.</th><th>${T('Codice','Code')}</th><th>${T('Descrizione','Description')}</th><th></th></tr></thead>
@@ -1055,15 +1055,15 @@ function rKits(){
     <div class="stitle">${T('Kit preconfigurati','Preset kits')}</div>
     <div class="shint">${T('Scegli un kit standard o modifica/usa i tuoi kit salvati. Puoi importare kit da file CSV (con le colonne Codice, Descrizione e Qtà) o da un link condiviso.','Pick a standard kit or edit/use your saved kits. You can import kits from a CSV file (with the columns Code, Description and Qty) or from a shared link.')}</div>
     <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
-      <label class="cbtn" style="cursor:pointer">📥 ${T('Importa CSV','Import CSV')}<input type="file" accept=".csv,.txt,text/csv" style="display:none" onchange="importCSVKit(this)"></label>
-      <button class="cbtn" onclick="checkURLKit()">🔗 ${T('Importa da link','Import from link')}</button>
+      <label class="cbtn" style="cursor:pointer">📥 ${T('Importa CSV','Import CSV')}<input type="file" accept=".csv,.txt,text/csv" style="display:none" data-change="importCSVKit" data-change-args='["§el"]'></label>
+      <button class="cbtn" data-click="checkURLKit">🔗 ${T('Importa da link','Import from link')}</button>
     </div>
     ${uk.length?`<div class="info gn">💚 ${T(`Hai <strong>${uk.length} ${uk.length===1?'kit salvato':'kit salvati'}</strong> personalizzati (in cima, bordo verde).`,`You have <strong>${uk.length} saved ${uk.length===1?'kit':'kits'}</strong> of your own (at the top, green border).`)}</div>`:''}
     <div class="kit-grid">${all.map(k=>kitCard(k)).join('')}</div>`;
 }
 
 function kitCard(k){
-  const del=k.user?`<button class="kit-del" onclick="delKit('${k.id}',event)">×</button>`:'';
+  const del=k.user?`<button class="kit-del" data-click="delKit" data-click-args="${A([k.id,"§ev"])}">×</button>`:'';
   const tags=(k.tags||[]).map(t=>`<span class="tag ${t.includes('EU')?'g':t.includes('USA')?'gr':'n'}">${esc(t)}</span>`).join('');
   const items=(k.bom||[]).slice(0,5).map(i=>`<div>${esc(i.cod)} — ${esc(L(i,'d'))}</div>`).join('');
   const more=(k.bom||[]).length>5?`<div style="color:var(--acc)">+${k.bom.length-5} ${T('altri','more')}</div>`:'';
@@ -1074,9 +1074,9 @@ function kitCard(k){
       <div class="kit-tags">${tags}</div>
       <div class="kit-items">${items}${more}</div>
       <div class="kit-cta">
-        <button class="btn-kit primary" onclick="useKit('${k.id}')">${T('Apri BOM →','Open BOM →')}</button>
-        <button class="btn-kit share" onclick="copyShareLink('${k.id}')">🔗 ${T('Condividi','Share')}</button>
-        ${k.user?`<button class="btn-kit sec" onclick="editKit('${k.id}')">✎ ${T('Modifica','Edit')}</button>`:''}
+        <button class="btn-kit primary" data-click="useKit" data-click-args="${A([k.id])}">${T('Apri BOM →','Open BOM →')}</button>
+        <button class="btn-kit share" data-click="copyShareLink" data-click-args="${A([k.id])}">🔗 ${T('Condividi','Share')}</button>
+        ${k.user?`<button class="btn-kit sec" data-click="editKit" data-click-args="${A([k.id])}">✎ ${T('Modifica','Edit')}</button>`:''}
       </div>
     </div>`;}
 
@@ -1240,9 +1240,9 @@ function rCatalog(){
   const cc=Object.keys(CART).length;
   document.getElementById('content').innerHTML=`
     <div class="stitle">${T('Catalogo articoli','Item catalogue')}</div>
-    <div class="shint">${T('Filtra, cerca e aggiungi articoli alla lista ordine.','Filter, search and add items to the order list.')} ${cc?`<strong style="color:var(--grn)">${cc} ${T('art. selezionati.','items selected.')}</strong> <a href="#" onclick="setMode('cart');return false" style="color:var(--acc)">→ ${T('Lista ordine','Order list')}</a>`:''}</div>
-    <div class="cat-search"><input placeholder="${T('Cerca codice o descrizione…','Search code or description…')}" value="${esc(CAT_Q)}" oninput="CAT_Q=this.value;rCatalog()" id="cq" autofocus></div>
-    <div class="cat-filter">${cats.map(c=>`<button class="cf ${CAT_F===c?'on':''}" onclick="CAT_F='${c}';rCatalog()">${catLabel(c)}</button>`).join('')}</div>
+    <div class="shint">${T('Filtra, cerca e aggiungi articoli alla lista ordine.','Filter, search and add items to the order list.')} ${cc?`<strong style="color:var(--grn)">${cc} ${T('art. selezionati.','items selected.')}</strong> <a href="#" data-click="setMode" data-click-args='["cart"]' style="color:var(--acc)">→ ${T('Lista ordine','Order list')}</a>`:''}</div>
+    <div class="cat-search"><input placeholder="${T('Cerca codice o descrizione…','Search code or description…')}" value="${esc(CAT_Q)}" data-input="catCerca" data-input-args='["§v"]' id="cq" autofocus></div>
+    <div class="cat-filter">${cats.map(c=>`<button class="cf ${CAT_F===c?'on':''}" data-click="catFiltro" data-click-args="${A([c])}">${catLabel(c)}</button>`).join('')}</div>
     <table>
       <thead><tr><th>Cat.</th><th>${T('Codice','Code')}</th><th>${T('Descrizione','Description')}</th><th></th></tr></thead>
       <tbody>${filt.map(it=>{
@@ -1251,7 +1251,7 @@ function rCatalog(){
           <td><span class="pcat">${esc(catLabel(it.cat))}</span></td>
           <td><span class="pcode">${esc(it.cod)}</span></td>
           <td>${esc(L(it,'d'))}</td>
-          <td><button class="add-btn ${ic?'added':''}" onclick="toggleCart('${esc(it.cod).replace(/'/g,'&#39;')}')">${ic?`✓ ${T('aggiunto','added')}`:`+ ${T('aggiungi','add')}`}</button></td>
+          <td><button class="add-btn ${ic?'added':''}" data-click="toggleCart" data-click-args="${A([it.cod])}">${ic?`✓ ${T('aggiunto','added')}`:`+ ${T('aggiungi','add')}`}</button></td>
         </tr>`}).join('')}
         ${!filt.length?`<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--mut)">${T('Nessun risultato','No results')}</td></tr>`:''}
       </tbody>
@@ -1273,7 +1273,7 @@ function updateCartBar(){
 
 function rCart(){
   const items=Object.values(CART);
-  if(!items.length){document.getElementById('content').innerHTML=`<div class="stitle">${T('Lista ordine','Order list')}</div><div class="shint">${T('Nessun articolo selezionato.','No items selected.')}</div><button class="btn-acc" onclick="setMode('catalog')">→ ${T('Vai al catalogo','Go to the catalogue')}</button>`;return;}
+  if(!items.length){document.getElementById('content').innerHTML=`<div class="stitle">${T('Lista ordine','Order list')}</div><div class="shint">${T('Nessun articolo selezionato.','No items selected.')}</div><button class="btn-acc" data-click="setMode" data-click-args='["catalog"]'>→ ${T('Vai al catalogo','Go to the catalogue')}</button>`;return;}
   BOM=items.map(it=>({cat:catLabel(it.cat),cod:it.cod,d:L(it,'d'),qty:it.qty||1}));
   window._WLABEL=T('Lista libera','Free list');window._SUG=[];W.s=-1;
   MODE='cart';
@@ -1327,6 +1327,53 @@ function flash(id,ok,orig){
   setTimeout(()=>{b.textContent=orig;b.classList.remove('ok');},2000);
 }
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+// ═══════════════════════════════════════════════════════════════
+// AZIONI DELLA PAGINA
+// Nessun codice negli attributi: un elemento indica la funzione da chiamare con data-click,
+// data-input, data-change o data-keydown, e gli argomenti in data-<evento>-args (JSON).
+// "§v", "§ck", "§el", "§ev" valgono il valore del campo, la spunta, l'elemento e l'evento.
+// Così il file HTML unico può permettere solo il proprio script (vedi tools/pacchetto.mjs).
+// ═══════════════════════════════════════════════════════════════
+/** Argomenti di un'azione, da scrivere in data-<evento>-args dentro un template. */
+const A=x=>esc(JSON.stringify(x));
+const AZIONI=new Set(["admAddArticolo", "admAddSuggerimento", "admAddVincolo", "admAnnulla", "admApplyDiff", "admAutoFix", "admCambiaCodice", "admCerca", "admChiudiDiff", "admCond", "admCondAdd", "admCondDel", "admExportCSV", "admExportJSON", "admExportRules", "admFiltro", "admParseCSV", "admPubblica", "admRemoveArticolo", "admRemoveRule", "admScarta", "admSetCodRegola", "admSetDesc", "admSetDescEn", "admSetQty", "admSetSostituto", "admSetTesto", "admSetVincolo", "admTab", "admToggleAttivo", "bomAddManual", "bomAddSug", "bomFromCatalog", "bomRemove", "bomSet", "catCerca", "catFiltro", "checkURLKit", "chiudiPin", "closeAdmin", "closeCatalogDrawer", "closeModal", "copyOrdine", "copyShareLink", "copyTab", "delKit", "doSaveKit", "drawerAdd", "drawerCerca", "drawerFiltro", "editKit", "exportCSV", "exportExcel", "importCSVKit", "initApp", "openAdmin", "openSaveModal", "pinSfondo", "pinTasto", "provaPin", "salvaConfGitHub", "setLang", "setMode", "toggleAddRow", "toggleCart", "useKit", "wB", "wGo", "wN", "wPrec", "wSalta"]);
+const SEGNAPOSTO={'§v':el=>el.value,'§ck':el=>el.checked,'§el':el=>el,'§ev':(el,e)=>e};
+function eseguiAzione(tipo,e){
+  const el=e.target?.closest?.(`[data-${tipo}]`); if(!el) return;
+  const nome=el.dataset[tipo];
+  if(!AZIONI.has(nome)||typeof globalThis[nome]!=='function'){console.error('Azione sconosciuta:',nome);return;}
+  let args=[];
+  try{args=JSON.parse(el.dataset[tipo+'Args']||'[]');}catch{console.error('Argomenti non validi:',nome);return;}
+  if(tipo==='click'&&el.tagName==='A') e.preventDefault();
+  globalThis[nome](...args.map(x=>typeof x==='string'&&SEGNAPOSTO[x]?SEGNAPOSTO[x](el,e):x));
+}
+['click','input','change','keydown'].forEach(t=>document.addEventListener(t,e=>eseguiAzione(t,e)));
+
+// Piccole azioni dei campi.
+function admSetVincolo(i,campo,v){_admRules.vincoli[i][campo]=v;admControllaRegole();}
+function admCerca(v){_admQ=v;admRenderEditor();}
+function admFiltro(c){_admF=c;admRenderEditor();}
+function admSetDesc(ri,v){_admCat.catalogo[ri].d=v;admMarkSaved(false);}
+function admSetSostituto(ri,v){_admCat.catalogo[ri].sostituito_da=v||null;admMarkSaved(false);}
+function admSetCodRegola(ap,v){admRegola(ap).cod=v.trim();admRenderRegole();}
+function admChiudiDiff(){document.getElementById('adm-diff-result').innerHTML='';}
+function drawerCerca(v){_DQ=v;renderCatalogDrawer();}
+function drawerFiltro(c){_DF=c;renderCatalogDrawer();}
+function catCerca(v){CAT_Q=v;rCatalog();}
+function catFiltro(c){CAT_F=c;rCatalog();}
+function bomSet(i,campo,v){BOM[i][campo]=campo==='qty'?Math.max(1,parseInt(v)||1):v;}
+function wPrec(){wGo(W.s-1);}
+function wSalta(campo){
+  if(campo==='conn'){W.conn=null;W.conn_variant='main';}
+  else W[campo]=null;
+  wN();
+}
+function pinSfondo(el,e){if(e.target===el)chiudiPin();}
+function pinTasto(e){
+  if(e.key==='Enter'){e.preventDefault();provaPin();}
+  else if(e.key==='Escape') chiudiPin();
+}
 
 
 // ═══════════════════════════════════════════════════════════════
@@ -1429,21 +1476,21 @@ function admRenderEditor(){
     const subbg=a.sostituito_da?'var(--gld2)':'';
     return`<tr class="${a.attivo===false?'inactive':''}">
       <td><span class="adm-cod">${esc(a.cod)}</span>
-        <button class="cbtn" style="padding:1px 6px;font-size:.55rem" title="Cambia codice" onclick="admCambiaCodice(${ri})">⇄</button>
+        <button class="cbtn" style="padding:1px 6px;font-size:.55rem" title="Cambia codice" data-click="admCambiaCodice" data-click-args="${A([ri])}">⇄</button>
         ${a.codici_precedenti?.length?`<div style="font-size:.6rem;color:var(--mut)">prima: ${a.codici_precedenti.map(esc).join(', ')}</div>`:''}</td>
       <td><input class="adm-edit" value="${esc(a.d)}" placeholder="IT"
-        oninput="_admCat.catalogo[${ri}].d=this.value;admMarkSaved(false)">
+        data-input="admSetDesc" data-input-args="${A([ri,"§v"])}">
         <input class="adm-edit" style="color:var(--mut)" value="${esc(a.d_en||'')}" placeholder="EN"
-        oninput="admSetDescEn(${ri},this.value)"></td>
+        data-input="admSetDescEn" data-input-args="${A([ri,"§v"])}"></td>
       <td><span class="pcat">${esc(a.cat)}</span></td>
       <td style="text-align:center">
         <button class="adm-toggle ${a.attivo!==false?'on':'off'}"
-          onclick="admToggleAttivo(${ri})"></button>
+          data-click="admToggleAttivo" data-click-args="${A([ri])}"></button>
       </td>
       <td style="background:${subbg}">
         <input class="adm-sub-inp" placeholder="cod. sostituto"
           value="${esc(a.sostituito_da||'')}"
-          oninput="_admCat.catalogo[${ri}].sostituito_da=this.value||null;admMarkSaved(false)">
+          data-input="admSetSostituto" data-input-args="${A([ri,"§v"])}">
       </td>
     </tr>`;
   }).join('');
@@ -1451,11 +1498,11 @@ function admRenderEditor(){
   document.getElementById('adm-body').innerHTML=`
     <div class="adm-toolbar">
       <input class="adm-search" placeholder="Cerca codice o descrizione…"
-        value="${esc(_admQ)}" oninput="_admQ=this.value;admRenderEditor()">
-      <button class="cbtn" onclick="admAddArticolo()">+ Nuovo articolo</button>
+        value="${esc(_admQ)}" data-input="admCerca" data-input-args='["§v"]'>
+      <button class="cbtn" data-click="admAddArticolo">+ Nuovo articolo</button>
     </div>
     <div class="adm-filter">${cats.map(c=>
-      `<button class="adm-cf${_admF===c?' on':''}" onclick="_admF='${c}';admRenderEditor()">${c}</button>`
+      `<button class="adm-cf${_admF===c?' on':''}" data-click="admFiltro" data-click-args="${A([c])}">${c}</button>`
     ).join('')}</div>
     <div style="font-family:var(--mono);font-size:.56rem;color:var(--mut);margin-bottom:8px">
       ${filt.length} articoli · <span style="color:var(--grn)">${all.filter(a=>a.attivo!==false).length} attivi</span> · 
@@ -1540,12 +1587,12 @@ function admRenderModifiche(){
     return `<tr><td style="color:${col};font-weight:600;width:18px">${segno}</td>
       <td>${TIPO[v.tipo]}<br><small style="color:var(--mut)">${nome}</small></td>
       <td><span class="adm-cod">${esc(v.nome)}</span>${dettagli.length?`<div style="font-size:.7rem;color:var(--mut);margin-top:3px">${dettagli.join('<br>')}</div>`:''}</td>
-      <td style="text-align:right"><button class="cbtn" onclick="admAnnulla(${i})">↶ Annulla</button></td></tr>`;
+      <td style="text-align:right"><button class="cbtn" data-click="admAnnulla" data-click-args="${A([i])}">↶ Annulla</button></td></tr>`;
   }).join('');
   body.innerHTML=`
     <div class="shint">Rispetto al catalogo e alle regole pubblicati. Le modifiche sono salvate su questo dispositivo e l'app le usa già; per tutti gli altri valgono dopo aver esportato catalog.json e rules.json e averli caricati nel repository.</div>
     <table class="adm-table" style="margin-top:10px"><thead><tr><th></th><th>Cosa</th><th>Dettaglio</th><th></th></tr></thead><tbody>${righe}</tbody></table>
-    <div style="margin-top:14px"><button class="cbtn" style="color:var(--red);border-color:var(--red)" onclick="admScarta()">✕ Scarta tutte le modifiche</button></div>`;
+    <div style="margin-top:14px"><button class="cbtn" style="color:var(--red);border-color:var(--red)" data-click="admScarta">✕ Scarta tutte le modifiche</button></div>`;
 }
 function admAnnulla(i){
   const voce=admVoci()[i]; if(!voce) return;
@@ -1598,7 +1645,7 @@ function admRenderImport(){
       <div style="font-size:.8rem;color:var(--mut);margin-bottom:12px">CSV con header: Codice, Descrizione, Descrizione EN, Categoria</div>
       <label class="cbtn acc" style="cursor:pointer">
         Scegli file CSV
-        <input type="file" accept=".csv" style="display:none" onchange="admParseCSV(this)">
+        <input type="file" accept=".csv" style="display:none" data-change="admParseCSV" data-change-args='["§el"]'>
       </label>
     </div>
     <div id="adm-diff-result"></div>`;
@@ -1693,8 +1740,8 @@ function admRenderDiff(){
     <div class="diff-wrap">${secNew}${secChg}${secDis}${secOk}</div>
     ${hasChanges?`
     <div style="display:flex;gap:8px;margin-top:4px">
-      <button class="cbtn acc" onclick="admApplyDiff()">✓ Applica modifiche</button>
-      <button class="cbtn" onclick="document.getElementById('adm-diff-result').innerHTML=''">Annulla</button>
+      <button class="cbtn acc" data-click="admApplyDiff">✓ Applica modifiche</button>
+      <button class="cbtn" data-click="admChiudiDiff">Annulla</button>
     </div>`:`<div class="info gn" style="margin-top:4px">✓ Catalogo già aggiornato — nessuna modifica necessaria.</div>`}`;
 }
 
@@ -1773,7 +1820,7 @@ function admRenderAudit(){
         <span class="audit-issue-cod">${esc(i.cod)}</span>
         <span style="color:var(--mut)">${esc(i.msg)}</span>
         ${i.sub?`<button class="cbtn" style="padding:3px 8px;font-size:.54rem;margin-left:auto" 
-          onclick="admAutoFix('${esc(kit.id)}','${esc(i.cod)}','${esc(i.sub)}')">Auto-fix</button>`:''}
+          data-click="admAutoFix" data-click-args="${A([kit.id,i.cod,i.sub])}">Auto-fix</button>`:''}
       </div>`).join('');
     return`<div class="audit-kit ${cls}">
       <div class="audit-kit-name">${icon} ${esc(kit.name)} ${kit.user?'<span style="font-size:.65rem;opacity:.6">(tuo kit)</span>':'<span style="font-size:.65rem;opacity:.6">(preset)</span>'}</div>
@@ -1882,13 +1929,13 @@ function admEditorQuando(path,sempre){
   const p=esc(path);
   const rr=righe.map((r,i)=>`
     <div class="adm-cond">
-      <select class="adm-edit" onchange="admCond('${p}',${i},'k',this.value,true)">${Object.keys(Regole.CAMPI).map(k=>`<option value="${k}" ${k===r.k?'selected':''} title="${esc(Regole.CAMPI[k])}">${k}</option>`).join('')}</select>
-      <select class="adm-edit" onchange="admCond('${p}',${i},'op',this.value,true)">${OP_REGOLE.map(([op,l])=>`<option value="${op}" ${op===r.op?'selected':''}>${l}</option>`).join('')}</select>
-      <input class="adm-edit" style="font-family:var(--mono)" value="${esc(r.v)}" list="dl-regole-${esc(r.k)}" placeholder="${r.op==='in'?(Regole.TIPI[r.k]==='numero'?'numeri separati da spazio':'valori separati da virgola'):'valore'}" onchange="admCond('${p}',${i},'v',this.value,false)">
-      <button class="adm-toggle off" onclick="admCondDel('${p}',${i})" title="Togli condizione">✕</button>
+      <select class="adm-edit" data-change="admCond" data-change-args="${A([p,i,"k","§v",true])}">${Object.keys(Regole.CAMPI).map(k=>`<option value="${k}" ${k===r.k?'selected':''} title="${esc(Regole.CAMPI[k])}">${k}</option>`).join('')}</select>
+      <select class="adm-edit" data-change="admCond" data-change-args="${A([p,i,"op","§v",true])}">${OP_REGOLE.map(([op,l])=>`<option value="${op}" ${op===r.op?'selected':''}>${l}</option>`).join('')}</select>
+      <input class="adm-edit" style="font-family:var(--mono)" value="${esc(r.v)}" list="dl-regole-${esc(r.k)}" placeholder="${r.op==='in'?(Regole.TIPI[r.k]==='numero'?'numeri separati da spazio':'valori separati da virgola'):'valore'}" data-change="admCond" data-change-args="${A([p,i,"v","§v",false])}">
+      <button class="adm-toggle off" data-click="admCondDel" data-click-args="${A([p,i])}" title="Togli condizione">✕</button>
     </div>`).join('');
   return`${rr||`<div style="font-size:.72rem;color:var(--mut);margin:2px 0">${sempre}</div>`}
-    <button class="cbtn" style="margin-top:4px;font-size:.62rem;padding:3px 8px;justify-self:start;width:auto" onclick="admCondAdd('${p}')">+ condizione</button>`;
+    <button class="cbtn" style="margin-top:4px;font-size:.62rem;padding:3px 8px;justify-self:start;width:auto" data-click="admCondAdd" data-click-args="${A([p])}">+ condizione</button>`;
 }
 function admCardRegola(tipo,i){
   const r=_admRules[tipo][i];
@@ -1899,11 +1946,11 @@ function admCardRegola(tipo,i){
     const ap=`${path}.articoli.${j}`;
     return`<div class="adm-rule-art">
       <div style="display:grid;grid-template-columns:1.2fr 1fr ${vincolo?'1.4fr ':''}60px auto;gap:4px;align-items:end">
-        <div>${lab('Codice')}<input class="adm-edit" style="font-family:var(--mono)" list="dl-regole-codici" value="${esc(a.cod||'')}" onchange="admRegola('${ap}').cod=this.value.trim();admRenderRegole()"></div>
+        <div>${lab('Codice')}<input class="adm-edit" style="font-family:var(--mono)" list="dl-regole-codici" value="${esc(a.cod||'')}" data-change="admSetCodRegola" data-change-args="${A([ap,"§v"])}"></div>
         <div>${lab('Cat. BOM (IT / EN)')}${admInputTesto(ap,'cat','dal catalogo')}</div>
         ${vincolo?`<div>${lab('Descrizione (IT / EN)')}${admInputTesto(ap,'d','dal catalogo')}</div>`:''}
-        <div>${lab('Q.tà')}<input class="adm-edit" type="number" min="1" value="${esc(a.qty||1)}" onchange="admSetQty('${ap}',this.value)"></div>
-        <button class="adm-toggle off" style="margin-bottom:2px" onclick="admRemoveArticolo('${path}',${j})" title="Rimuovi articolo">✕</button>
+        <div>${lab('Q.tà')}<input class="adm-edit" type="number" min="1" value="${esc(a.qty||1)}" data-change="admSetQty" data-change-args="${A([ap,"§v"])}"></div>
+        <button class="adm-toggle off" style="margin-bottom:2px" data-click="admRemoveArticolo" data-click-args="${A([path,j])}" title="Rimuovi articolo">✕</button>
       </div>
       <div style="margin-top:4px">${lab('Solo se')}${admEditorQuando(ap,'sempre, quando vale la regola')}</div>
     </div>`;}).join('');
@@ -1911,18 +1958,18 @@ function admCardRegola(tipo,i){
     <div class="adm-rule-card" style="border:1px solid var(--brd);border-radius:var(--r);padding:12px;margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <span class="pcat" ${vincolo?'':'style="color:var(--gld)"'}>${vincolo?'Vincolo':'Suggerimento'}</span>
-        <button class="adm-toggle off" onclick="admRemoveRule('${tipo}',${i})" title="Rimuovi regola">🗑</button>
+        <button class="adm-toggle off" data-click="admRemoveRule" data-click-args="${A([tipo,i])}" title="Rimuovi regola">🗑</button>
       </div>
       <div style="display:grid;gap:4px">
-        ${vincolo?`${lab('ID')}<input class="adm-edit" value="${esc(r.id||'')}" oninput="_admRules.vincoli[${i}].id=this.value;admControllaRegole()">
-        ${lab('Descrizione')}<input class="adm-edit" value="${esc(r.descrizione||'')}" oninput="_admRules.vincoli[${i}].descrizione=this.value;admControllaRegole()">`
+        ${vincolo?`${lab('ID')}<input class="adm-edit" value="${esc(r.id||'')}" data-input="admSetVincolo" data-input-args="${A([i,"id","§v"])}">
+        ${lab('Descrizione')}<input class="adm-edit" value="${esc(r.descrizione||'')}" data-input="admSetVincolo" data-input-args="${A([i,"descrizione","§v"])}">`
         :`${lab('Messaggio (compare sotto l\'articolo suggerito; IT / EN)')}${admInputTesto(path,'messaggio','')}`}
         ${lab('Quando')}${admEditorQuando(path,'sempre')}
       </div>
       <div style="margin-top:8px">
         ${lab(vincolo?'Articoli obbligatori':'Articoli suggeriti')}
         ${arts}
-        <button class="cbtn" style="margin-top:6px;font-size:.65rem" onclick="admAddArticolo('${path}')">+ Articolo</button>
+        <button class="cbtn" style="margin-top:6px;font-size:.65rem" data-click="admAddArticolo" data-click-args="${A([path])}">+ Articolo</button>
       </div>
     </div>`;
 }
@@ -1930,7 +1977,7 @@ function admCardRegola(tipo,i){
 const admTxt=(t,l)=>t&&typeof t==='object'?(t[l]||''):(l==='it'?(t||''):'');
 function admInputTesto(path,k,segnaposto){
   const o=admRegola(path);
-  return['it','en'].map(l=>`<input class="adm-edit" value="${esc(admTxt(o[k],l))}" placeholder="${l.toUpperCase()}${segnaposto?' · '+segnaposto:''}" oninput="admSetTesto('${esc(path)}','${k}','${l}',this.value)">`).join('');
+  return['it','en'].map(l=>`<input class="adm-edit" value="${esc(admTxt(o[k],l))}" placeholder="${l.toUpperCase()}${segnaposto?' · '+segnaposto:''}" data-input="admSetTesto" data-input-args="${A([path,k,l,"§v"])}">`).join('');
 }
 function admSetTesto(path,k,l,v){
   const o=admRegola(path);
@@ -1979,19 +2026,19 @@ function admRenderRegole(){
     <div class="shint" style="margin-bottom:6px">Le regole senza errori valgono subito nel wizard di questo dispositivo; per tutti, dopo aver esportato rules.json e averlo caricato nel repository.</div>
     <div class="shint" style="margin-bottom:10px">Aggiungono articoli alla distinta quando la configurazione soddisfa la condizione.</div>
     ${_admRules.vincoli.map((_,i)=>admCardRegola('vincoli',i)).join('')||'<div style="color:var(--mut);font-size:.75rem;margin-bottom:8px">Nessun vincolo definito.</div>'}
-    <button class="cbtn" onclick="admAddVincolo()">+ Aggiungi vincolo</button>
+    <button class="cbtn" data-click="admAddVincolo">+ Aggiungi vincolo</button>
     <hr style="border:none;border-top:1px solid var(--brd);margin:18px 0">
     <div class="stitle" style="font-size:1.1rem;margin-bottom:4px">Suggerimenti</div>
     <div class="shint" style="margin-bottom:10px">Articoli proposti sotto la distinta, con il messaggio, quando la configurazione soddisfa la condizione.</div>
     ${_admRules.suggerimenti.map((_,i)=>admCardRegola('suggerimenti',i)).join('')||'<div style="color:var(--mut);font-size:.75rem;margin-bottom:8px">Nessun suggerimento definito.</div>'}
-    <button class="cbtn" onclick="admAddSuggerimento()">+ Aggiungi suggerimento</button>
+    <button class="cbtn" data-click="admAddSuggerimento">+ Aggiungi suggerimento</button>
     <hr style="border:none;border-top:1px solid var(--brd);margin:18px 0">
     <details class="shint" style="margin-bottom:12px"><summary style="cursor:pointer">Campi e operatori delle condizioni</summary>
       <div style="margin-top:6px">Tutte le condizioni di una regola devono valere insieme; nessuna condizione = sempre. Operatori: è, è uno tra (valori separati da virgola), diverso da, &gt;, ≥, &lt;, ≤ (per i numeri).</div>
       <ul style="margin:6px 0 0 18px">${Object.entries(Regole.CAMPI).map(([k,d])=>`<li><code>${k}</code>: ${esc(d)}</li>`).join('')}</ul>
     </details>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="cbtn acc" onclick="admExportRules()">⬇ Esporta rules.json</button>
+      <button class="cbtn acc" data-click="admExportRules">⬇ Esporta rules.json</button>
     </div>`;
   document.getElementById('adm-body').scrollTop=sc;
   admControllaRegole();
@@ -2066,6 +2113,7 @@ function confGitHub(){
   return {repo, base:g.base||'main', token:g.token||_admTokenSessione, ricorda:g.ricorda!==false};
 }
 function salvaConfGitHub(campo,valore){
+  if(typeof valore==='string') valore=valore.trim();
   const g={...confGitHub(),[campo]:valore};
   _admTokenSessione=g.token;
   const salva={repo:g.repo,base:g.base,ricorda:g.ricorda};
@@ -2085,16 +2133,16 @@ function admRenderPubblica(){
     :gia?`<div class="info gn"><span>Queste modifiche sono già nella pull request <a href="${esc(ultima.url)}" target="_blank" rel="noopener">#${esc(ultima.numero)}</a>.</span></div>`:'';
   const campo=(k,etichetta,attr='')=>`<label style="display:block;font-size:.72rem;color:var(--mut);margin-bottom:8px">${etichetta}
     <input class="adm-edit" style="display:block;width:100%;max-width:420px;margin-top:3px" ${attr} value="${esc(g[k]||'')}" autocomplete="off" spellcheck="false"
-      onchange="salvaConfGitHub('${k}',this.value.trim())"></label>`;
+      data-change="salvaConfGitHub" data-change-args="${A([k,"§v"])}"></label>`;
   document.getElementById('adm-body').innerHTML=`${esito}${blocco}
-    <div class="stitle" style="font-size:1.1rem;margin:6px 0 4px">Pubblica su GitHub</div>
+    <div class="stitle" style="font-size:1.1rem;margin:6px 0 4px">Pubblica</div>
     <div class="shint">Apre una pull request con catalog.json, rules.json (se cambiate) e sw.js con la versione della cache successiva, così tutti i dispositivi scaricano i dati nuovi. Approvata e unita la pull request, il sito si aggiorna da solo.</div>
     ${campo('repo','Repository (proprietario/nome)','placeholder="proprietario/repository"')}
     ${campo('base','Ramo di destinazione')}
-    ${campo('token','Token','type="password" placeholder="github_pat_…"')}
-    <label class="shint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${g.ricorda?'checked':''} onchange="salvaConfGitHub('ricorda',this.checked)"> Ricorda il token su questo dispositivo</label>
-    <div class="shint">Token <em>fine-grained</em> limitato a questo repository, con permessi Contents e Pull requests in lettura e scrittura (GitHub → Settings → Developer settings → Fine-grained tokens). Quando scade, GitHub lo rifiuta e basta incollarne uno nuovo.</div>
-    <button class="cbtn acc" onclick="admPubblica()" ${errori.length||!voci.length||_admInvio?'disabled':''}>${_admInvio?'Pubblicazione…':`⇪ ${gia?'Pubblica di nuovo':'Pubblica'} (${voci.length})`}</button>
+    ${campo('token','Token','type="password" placeholder="Incolla il token"')}
+    <label class="shint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${g.ricorda?'checked':''} data-change="salvaConfGitHub" data-change-args='["ricorda","§ck"]'> Ricorda il token su questo dispositivo</label>
+    <div class="shint">Token <em>fine-grained</em> limitato a questo repository, con permessi Contents e Pull requests in lettura e scrittura (come crearlo è spiegato nel README). Quando scade viene rifiutato: basta incollarne uno nuovo.</div>
+    <button class="cbtn acc" data-click="admPubblica" ${errori.length||!voci.length||_admInvio?'disabled':''}>${_admInvio?'Pubblicazione…':`⇪ ${gia?'Pubblica di nuovo':'Pubblica'} (${voci.length})`}</button>
     <hr style="border:none;border-top:1px solid var(--brd);margin:18px 0">
     <div class="stitle" style="font-size:1.1rem;margin-bottom:4px">Senza token</div>
     <div class="shint">Esporta catalog.json (barra in basso) e rules.json (scheda Regole), caricali nel repository e incrementa CACHE_NAME in sw.js.</div>`;
@@ -2170,7 +2218,7 @@ function showError(msg){
     '<div style="font-size:1.6rem;margin-bottom:12px">⚠️</div>' +
     '<div style="color:var(--red);font-family:var(--mono);font-size:.75rem;margin-bottom:8px">'+esc(msg)+'</div>' +
     '<div style="font-size:.75rem;color:var(--mut)">'+T('Controlla che catalog.json e rules.json siano presenti.','Check that catalog.json and rules.json are present.')+'</div>' +
-    '<button class="btn-n" style="margin-top:18px" onclick="initApp()">↺ '+T('Riprova','Retry')+'</button></div>';
+    '<button class="btn-n" style="margin-top:18px" data-click="initApp">↺ '+T('Riprova','Retry')+'</button></div>';
 }
 
 function hydrate(cat, rules){
@@ -2224,7 +2272,7 @@ function aggiornaBannerBozza(){
   const el=document.getElementById('bozza'); if(!el) return;
   el.innerHTML=BOZZA?`<div class="info g" style="justify-content:space-between;align-items:center;flex-wrap:wrap">
     <span>Catalogo modificato su questo dispositivo e non ancora pubblicato.</span>
-    <button class="cbtn" onclick="openAdmin('modifiche')">Apri le modifiche</button></div>`:'';
+    <button class="cbtn" data-click="openAdmin" data-click-args='["modifiche"]'>Apri le modifiche</button></div>`:'';
 }
 
 /**
